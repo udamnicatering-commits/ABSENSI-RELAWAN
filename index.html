@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absensi Relawan MBG — Rekam Wajah</title>
+  <title>Absensi Relawan MBG — Wajah & GPS</title>
   <style>
     :root {
       --primary: #1b6ca8;
@@ -16,7 +16,7 @@
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { margin: 0; padding: 14px; background: var(--bg); color: #1e293b; }
-    .container { max-width: 680px; margin: auto; }
+    .container { max-width: 700px; margin: auto; }
     .card {
       background: var(--card); padding: 18px; border-radius: 14px;
       box-shadow: 0 3px 12px rgba(0,0,0,0.07); margin-bottom: 14px;
@@ -30,6 +30,11 @@
     }
     .profil-nama { font-size: 1.08rem; font-weight: 700; }
     .profil-jabatan { font-size: 0.88rem; color: #475569; }
+    .gps-box {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px;
+      padding: 10px 12px; margin-top: 12px; font-size: 0.86rem; color: #0369a1;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
     label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 0.9rem; }
     select, input[type="text"] {
       width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; background: #fff;
@@ -49,19 +54,19 @@
     button:active { transform: scale(0.98); }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-light { background: #e2e8f0; color: #1e293b; padding: 8px 12px; font-size: 0.85rem; }
-    .btn-grid-4 {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px;
-    }
-    @media (min-width: 520px) { .btn-grid-4 { grid-template-columns: repeat(4, 1fr); } }
     .btn-hadir { background: var(--hadir); color: #fff; }
     .btn-izin { background: var(--izin); color: #111; }
     .btn-sakit { background: var(--sakit); color: #fff; }
     .btn-alfa { background: var(--alfa); color: #fff; }
+    .btn-grid-4 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px;
+    }
+    @media (min-width: 520px) { .btn-grid-4 { grid-template-columns: repeat(4, 1fr); } }
     .toast {
       display: none; margin-top: 12px; padding: 11px; border-radius: 8px;
       background: #dcfce7; color: #166534; font-weight: 700; text-align: center;
     }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
     th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; vertical-align: middle; }
     .thumb { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; }
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; color: #fff; display: inline-block; }
@@ -69,6 +74,8 @@
     .b-IZIN { background: var(--izin); color: #111; }
     .b-SAKIT { background: var(--sakit); }
     .b-ALFA { background: var(--alfa); }
+    a.map-link { color: #1b6ca8; font-weight: 600; text-decoration: none; font-size: 0.8rem; }
+    a.map-link:hover { text-decoration: underline; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff; padding: 0; }
@@ -117,6 +124,15 @@
       <button class="btn-light" onclick="gantiKaryawan()">Ganti Akun</button>
     </div>
 
+    <!-- TITIK KOORDINAT GPS -->
+    <div class="gps-box">
+      <div>
+        <strong>Titik Koordinat:</strong> <span id="gpsText">Mengambil lokasi...</span>
+        <div id="jarakInfo" style="font-size: 0.78rem; color: #475569; margin-top: 2px;"></div>
+      </div>
+      <button type="button" class="btn-light" onclick="ambilLokasi()">Refresh GPS</button>
+    </div>
+
     <!-- REKAM WAJAH -->
     <div class="camera-box">
       <div id="camStatus" style="font-size: 0.85rem; margin-bottom: 8px; color: #cbd5e1;">
@@ -134,7 +150,7 @@
     </div>
 
     <label for="keterangan">Keterangan (Opsional)</label>
-    <input type="text" id="keterangan" placeholder="Contoh: Shift Pagi / Izin acara keluarga / Sakit">
+    <input type="text" id="keterangan" placeholder="Contoh: Shift Pagi / Pengantaran Sekolah A / Sakit">
 
     <div class="btn-grid-4">
       <button class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')">HADIR</button>
@@ -161,7 +177,7 @@
         <tr>
           <th>Jam</th>
           <th>Foto</th>
-          <th>Nama & Jabatan</th>
+          <th>Nama & Lokasi</th>
           <th>Status</th>
         </tr>
       </thead>
@@ -179,6 +195,10 @@
   const ENTRY_DIVISI     = "entry.1660755630";
   const ENTRY_STATUS     = "entry.1504376348";
   const ENTRY_KETERANGAN = "entry.1879176379";
+
+  // OPSIONAL: Isi koordinat dapur/posko jika ingin memantau jarak (null = nonaktif)
+  const KOORDINAT_POSKO = null; // Contoh: { lat: -8.650000, lng: 116.535000 }
+  const RADIUS_MAKS_METER = 300;
 
   const DATA_KARYAWAN = [
     { nama: "IRMA ZAMRONI", divisi: "Asisten Lapangan" },
@@ -233,8 +253,8 @@
 
   let streamAktif = null;
   let fotoWajahDataUrl = "";
+  let koordinatSaatIni = null;
 
-  // Isi pilihan login
   const pilihAkun = document.getElementById("pilihAkun");
   [...DATA_KARYAWAN].sort((a, b) => a.nama.localeCompare(b.nama)).forEach(k => {
     const opt = document.createElement("option");
@@ -254,6 +274,51 @@
   setInterval(updateJam, 1000);
   updateJam();
 
+  function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function ambilLokasi() {
+    const gpsText = document.getElementById("gpsText");
+    const jarakInfo = document.getElementById("jarakInfo");
+    if (!navigator.geolocation) {
+      gpsText.textContent = "Perangkat tidak mendukung GPS.";
+      return;
+    }
+    gpsText.textContent = "Mengambil titik koordinat...";
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const acc = Math.round(pos.coords.accuracy);
+        koordinatSaatIni = { lat, lng, acc };
+        gpsText.textContent = `${lat}, ${lng} (±${acc}m)`;
+
+        if (KOORDINAT_POSKO) {
+          const jarak = hitungJarakMeter(Number(lat), Number(lng), KOORDINAT_POSKO.lat, KOORDINAT_POSKO.lng);
+          jarakInfo.textContent = jarak <= RADIUS_MAKS_METER
+            ? `Dalam area posko (${jarak} m dari titik pusat)`
+            : `Di luar radius ${RADIUS_MAKS_METER} m (${jarak} m dari titik pusat)`;
+        } else {
+          jarakInfo.textContent = "";
+        }
+      },
+      () => {
+        koordinatSaatIni = null;
+        gpsText.textContent = "Lokasi belum aktif / izin lokasi ditolak.";
+        jarakInfo.textContent = "";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
   function tampilkanHalaman(namaKaryawan) {
     const user = DATA_KARYAWAN.find(k => k.nama === namaKaryawan);
     if (!user) {
@@ -266,6 +331,7 @@
     document.getElementById("divisiAktif").textContent = user.divisi;
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("absenCard").style.display = "block";
+    ambilLokasi();
     mulaiKamera();
   }
 
@@ -343,9 +409,13 @@
     const user = DATA_KARYAWAN.find(k => k.nama === nama);
     if (!user) return;
 
-    const ketDasar = document.getElementById("keterangan").value.trim();
-    const infoFoto = fotoWajahDataUrl ? " [Foto Wajah Tercapture]" : " [Tanpa Foto]";
-    const keteranganLengkap = (ketDasar || "-") + infoFoto;
+    const ketDasar = document.getElementById("keterangan").value.trim() || "-";
+    const infoFoto = fotoWajahDataUrl ? "Foto Wajah" : "Tanpa Foto";
+    const infoGps = koordinatSaatIni
+      ? `GPS: ${koordinatSaatIni.lat},${koordinatSaatIni.lng} (±${koordinatSaatIni.acc}m)`
+      : "GPS: Tidak tersedia";
+
+    const keteranganLengkap = `${ketDasar} | ${infoFoto} | ${infoGps}`;
 
     const form = document.createElement("form");
     form.action = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
@@ -378,7 +448,8 @@
       nama: user.nama,
       divisi: user.divisi,
       status: statusPendek,
-      ket: ketDasar || "-",
+      ket: ketDasar,
+      gps: koordinatSaatIni ? `${koordinatSaatIni.lat},${koordinatSaatIni.lng}` : "",
       foto: fotoWajahDataUrl
     });
     localStorage.setItem(REKAP_KEY, JSON.stringify(list));
@@ -386,9 +457,10 @@
 
     const notif = document.getElementById("notif");
     notif.style.display = "block";
-    notif.textContent = `Absensi ${user.nama} (${statusPendek}) berhasil dikirim!`;
+    notif.textContent = `Absensi ${user.nama} (${statusPendek}) & koordinat berhasil dikirim!`;
     document.getElementById("keterangan").value = "";
     ulangFoto();
+    ambilLokasi();
 
     setTimeout(() => { notif.style.display = "none"; }, 3500);
   }
@@ -403,10 +475,18 @@
       const imgHtml = item.foto
         ? `<img src="${item.foto}" class="thumb" alt="Wajah">`
         : `<span style="color:#94a3b8; font-size:0.75rem;">-</span>`;
+      const mapHtml = item.gps
+        ? `<br><a class="map-link" target="_blank" href="https://www.google.com/maps?q=${item.gps}">📍 ${item.gps}</a>`
+        : `<br><small style="color:#94a3b8;">Tanpa koordinat</small>`;
+
       tr.innerHTML = `
         <td>${item.jam}</td>
         <td>${imgHtml}</td>
-        <td><strong>${item.nama}</strong><br><small style="color:#64748b">${item.divisi} • ${item.ket}</small></td>
+        <td>
+          <strong>${item.nama}</strong><br>
+          <small style="color:#64748b">${item.divisi} • ${item.ket}</small>
+          ${mapHtml}
+        </td>
         <td><span class="badge b-${item.status}">${item.status}</span></td>
       `;
       tbody.appendChild(tr);
