@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Relawan MBG</title>
+  <style>
+    :root {
+      --primary: #1b6ca8;
+      --hadir: #198754;
+      --izin: #f59e0b;
+      --sakit: #dc3545;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: #222; }
+    .container { max-width: 720px; margin: auto; }
+    .card {
+      background: var(--card); padding: 20px; border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08); margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; color: var(--primary); }
+    .subtitle { font-size: 0.9rem; color: #555; margin-bottom: 16px; }
+    .clock-box {
+      background: #e8f2fa; padding: 10px 14px; border-radius: 8px;
+      font-weight: 600; color: var(--primary); display: flex;
+      justify-content: space-between; margin-bottom: 16px; font-size: 0.95rem;
+    }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 0.92rem; }
+    select, input[type="text"] {
+      width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px;
+      font-size: 1rem; background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 18px; }
+    button {
+      border: none; padding: 13px; border-radius: 8px; font-size: 1rem;
+      font-weight: bold; color: #fff; cursor: pointer; transition: 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-hadir { background: var(--hadir); }
+    .btn-izin { background: var(--izin); color: #111; }
+    .btn-sakit { background: var(--sakit); }
+    .btn-print { background: #334155; padding: 8px 14px; font-size: 0.85rem; }
+    .btn-reset { background: #94a3b8; padding: 8px 14px; font-size: 0.85rem; }
+    .toast {
+      display: none; padding: 12px; border-radius: 8px; margin-top: 14px;
+      font-weight: 600; text-align: center; background: #d1e7dd; color: #0f5132;
+    }
+    .stats {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 0.82rem;
+    }
+    .stat-pill {
+      background: #f1f5f9; padding: 4px 10px; border-radius: 20px; font-weight: 600; color: #334155;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 6px; text-align: left; }
+    th { background: #f8fafc; color: #475569; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 0.78rem; color: #fff; }
+    .bg-HADIR { background: var(--hadir); }
+    .bg-IZIN { background: var(--izin); color: #111; }
+    .bg-SAKIT { background: var(--sakit); }
+    .header-rekap { display: flex; justify-content: space-between; align-items: center; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- FORM ABSENSI -->
+  <div class="card no-print">
+    <h1>Absensi Relawan SPPG SUKARAJA 1</h1>
+    <div class="subtitle">SPPG / Dapur Umum Makan Bergizi Gratis (Total 45 Relawan)</div>
+
+    <div class="clock-box">
+      <span id="tanggalHariIni">-</span>
+      <span id="jamSekarang">00:00:00</span>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="filterDivisi">Filter Divisi (Opsional)</label>
+        <select id="filterDivisi" onchange="renderDropdownNama()">
+          <option value="SEMUA">-- Semua Divisi (45 Orang) --</option>
+        </select>
+      </div>
+      <div>
+        <label for="nama">Nama Relawan</label>
+        <select id="nama" onchange="otomatisPilihDivisi()">
+          <option value="">-- Pilih Nama Relawan --</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="divisi">Jabatan / Divisi Bertugas</label>
+    <select id="divisi">
+      <option value="Asisten Lapangan">Asisten Lapangan</option>
+      <option value="CO. Cooking">CO. Cooking</option>
+      <option value="Cooking">Cooking</option>
+      <option value="CO. Persiapan">CO. Persiapan</option>
+      <option value="Persiapan">Persiapan</option>
+      <option value="CO. Pemorsian">CO. Pemorsian</option>
+      <option value="Pemorsian">Pemorsian</option>
+      <option value="CO. Dishwasher">CO. Dishwasher</option>
+      <option value="Dishwasher">Dishwasher</option>
+      <option value="Distribusi / Driver">Distribusi / Driver</option>
+      <option value="Distribusi / Kenek">Distribusi / Kenek</option>
+      <option value="Cleaning Service">Cleaning Service</option>
+      <option value="Security">Security</option>
+    </select>
+
+    <label for="keterangan">Keterangan Tambahan (Opsional)</label>
+    <input type="text" id="keterangan" placeholder="Contoh: Shift Pagi / Terlambat / Alasan izin">
+
+    <div class="btn-group">
+      <button class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')">✔ HADIR</button>
+      <button class="btn-izin" onclick="kirimAbsen('IZIN (I)', 'IZIN')">⚠ IZIN</button>
+      <button class="btn-sakit" onclick="kirimAbsen('SAKIT (S)', 'SAKIT')">✚ SAKIT</button>
+    </div>
+
+    <div id="notif" class="toast"></div>
+  </div>
+
+  <!-- REKAP HARIAN DI LAYAR -->
+  <div class="card">
+    <div class="header-rekap">
+      <div>
+        <strong style="font-size:1.05rem;">Rekap Kehadiran Hari Ini</strong>
+        <div id="tglCetak" style="font-size:0.82rem; color:#64748b;"></div>
+      </div>
+      <div class="no-print">
+        <button class="btn-print" onclick="window.print()">🖨 Cetak</button>
+        <button class="btn-reset" onclick="hapusLokal()">Reset</button>
+      </div>
+    </div>
+
+    <div class="stats" id="ringkasanStats"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Jam</th>
+          <th>Nama Relawan</th>
+          <th>Jabatan / Divisi</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tabelBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- IFRAME TERSEMBUNYI UNTUK SUBMIT GOOGLE FORM -->
+<iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+<script>
+  // ==============================================================
+  // 1. KONFIGURASI GOOGLE FORM (SUDAH TERPASANG LENGKAP)
+  // ==============================================================
+  const FORM_ID = "1FAIpQLSem-tLNP6L6HNBaHs_Puagul4caU_VUjpxExGpFoRdkqfJrgQ";
+  const ENTRY_NAMA       = "entry.114598441";
+  const ENTRY_DIVISI     = "entry.1660755630";
+  const ENTRY_STATUS     = "entry.1504376348";
+  const ENTRY_KETERANGAN = "entry.1879176379";
+
+  // ==============================================================
+  // 2. DATA 45 RELAWAN & JABATAN (DARI EXCEL)
+  // ==============================================================
+  const DATA_RELAWAN = [
+    { nama: "IRMA ZAMRONI", divisi: "Asisten Lapangan" },
+    { nama: "M. FAHRORROZI", divisi: "CO. Cooking" },
+    { nama: "MULYANTI", divisi: "Cooking" },
+    { nama: "NURAMIYAH", divisi: "Cooking" },
+    { nama: "ENI NURIANI", divisi: "Cooking" },
+    { nama: "MARTINA", divisi: "Cooking" },
+    { nama: "SITI KHAERONI", divisi: "Cooking" },
+    { nama: "SUMIATI", divisi: "Cooking" },
+    { nama: "SRI HARTINI", divisi: "Cooking" },
+    { nama: "TIANA ASTUTI", divisi: "Cooking" },
+    { nama: "NUR'AINI", divisi: "CO. Persiapan" },
+    { nama: "SEKAR", divisi: "Persiapan" },
+    { nama: "FATIMAH", divisi: "Persiapan" },
+    { nama: "SURIANI", divisi: "Persiapan" },
+    { nama: "AHMAD YANI", divisi: "Persiapan" },
+    { nama: "RAHMATULLAH", divisi: "Persiapan" },
+    { nama: "MUHAMMAD HANAPI", divisi: "Persiapan" },
+    { nama: "NURLAILA SHOFIANA", divisi: "CO. Pemorsian" },
+    { nama: "SRI APRIANTI MAYATUL AZIZAH", divisi: "Pemorsian" },
+    { nama: "MUTIA KANZA", divisi: "Pemorsian" },
+    { nama: "NURMA ROSITA", divisi: "Pemorsian" },
+    { nama: "FAHMIATUN", divisi: "Pemorsian" },
+    { nama: "BQ. HAYATUNNUPUS", divisi: "Pemorsian" },
+    { nama: "RENI YULIANTI", divisi: "Pemorsian" },
+    { nama: "SAPARUDDIN", divisi: "Pemorsian" },
+    { nama: "M. HARIADI", divisi: "Pemorsian" },
+    { nama: "KAMARUDDIN", divisi: "Pemorsian" },
+    { nama: "RIBUT DWI KASWARI", divisi: "CO. Dishwasher" },
+    { nama: "MUNAWARAH", divisi: "Dishwasher" },
+    { nama: "SALNAH", divisi: "Dishwasher" },
+    { nama: "SINARWATI", divisi: "Dishwasher" },
+    { nama: "ROHANI", divisi: "Dishwasher" },
+    { nama: "MUNAIMI", divisi: "Dishwasher" },
+    { nama: "SIFAIYAH", divisi: "Dishwasher" },
+    { nama: "ANDRIAWATI", divisi: "Dishwasher" },
+    { nama: "RAEHAN", divisi: "Dishwasher" },
+    { nama: "MUSLIAH", divisi: "Dishwasher" },
+    { nama: "SAEFULLAH", divisi: "Distribusi / Driver" },
+    { nama: "MAHNAN", divisi: "Distribusi / Driver" },
+    { nama: "IZUDIN", divisi: "Distribusi / Kenek" },
+    { nama: "ALAMSYAH", divisi: "Distribusi / Kenek" },
+    { nama: "RABIATUL ADAWIAH", divisi: "Cleaning Service" },
+    { nama: "MUNAH", divisi: "Cleaning Service" },
+    { nama: "ABDUL MUHIR", divisi: "Security" },
+    { nama: "L. HAERUL", divisi: "Security" }
+  ];
+
+  const STORAGE_KEY = "absen_mbg_" + new Date().toISOString().slice(0, 10);
+
+  const filterSelect = document.getElementById("filterDivisi");
+  const daftarDivisiUnik = [...new Set(DATA_RELAWAN.map(r => r.divisi))];
+  daftarDivisiUnik.forEach(div => {
+    const opt = document.createElement("option");
+    opt.value = div;
+    opt.textContent = div;
+    filterSelect.appendChild(opt);
+  });
+
+  function renderDropdownNama() {
+    const filter = document.getElementById("filterDivisi").value;
+    const selectNama = document.getElementById("nama");
+    const riwayat = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const sudahAbsen = new Set(riwayat.map(item => item.nama));
+
+    selectNama.innerHTML = '<option value="">-- Pilih Nama Relawan --</option>';
+
+    const filtered = DATA_RELAWAN
+      .filter(r => filter === "SEMUA" || r.divisi === filter)
+      .sort((a, b) => a.nama.localeCompare(b.nama));
+
+    filtered.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r.nama;
+      opt.textContent = sudahAbsen.has(r.nama)
+        ? `✔ ${r.nama} (${r.divisi})`
+        : `${r.nama} (${r.divisi})`;
+      selectNama.appendChild(opt);
+    });
+  }
+
+  function otomatisPilihDivisi() {
+    const namaTerpilih = document.getElementById("nama").value;
+    const relawan = DATA_RELAWAN.find(r => r.nama === namaTerpilih);
+    if (relawan) {
+      document.getElementById("divisi").value = relawan.divisi;
+    }
+  }
+
+  function updateWaktu() {
+    const now = new Date();
+    const opsiTgl = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    const tglStr = now.toLocaleDateString('id-ID', opsiTgl);
+    document.getElementById("tanggalHariIni").textContent = tglStr;
+    document.getElementById("tglCetak").textContent = tglStr;
+    document.getElementById("jamSekarang").textContent = now.toLocaleTimeString('id-ID');
+  }
+  setInterval(updateWaktu, 1000);
+  updateWaktu();
+
+  function kirimAbsen(nilaiForm, labelSingkat) {
+    const nama = document.getElementById("nama").value;
+    const divisi = document.getElementById("divisi").value;
+    const keterangan = document.getElementById("keterangan").value || "-";
+
+    if (!nama) {
+      alert("Silakan pilih Nama Relawan terlebih dahulu!");
+      return;
+    }
+
+    const formUrl = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
+    const form = document.createElement("form");
+    form.action = formUrl;
+    form.method = "POST";
+    form.target = "hidden_iframe";
+
+    const fields = {
+      [ENTRY_NAMA]: nama,
+      [ENTRY_DIVISI]: divisi,
+      [ENTRY_STATUS]: nilaiForm,
+      [ENTRY_KETERANGAN]: keterangan
+    };
+
+    for (const [key, val] of Object.entries(fields)) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = val;
+      form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    simpanRiwayat({ jam, nama, divisi, status: labelSingkat, nilaiForm, keterangan });
+
+    const notif = document.getElementById("notif");
+    notif.style.display = "block";
+    notif.textContent = `✔ Absensi ${nama} (${nilaiForm}) terkirim ke Google Form!`;
+    document.getElementById("keterangan").value = "";
+    renderDropdownNama();
+
+    setTimeout(() => { notif.style.display = "none"; }, 3500);
+  }
+
+  function simpanRiwayat(data) {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    list.unshift(data);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderTabel();
+  }
+
+  function renderTabel() {
+    const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const tbody = document.getElementById("tabelBody");
+    tbody.innerHTML = "";
+
+    let jmlHadir = 0, jmlIzin = 0, jmlSakit = 0;
+
+    list.forEach(item => {
+      if (item.status === "HADIR") jmlHadir++;
+      else if (item.status === "IZIN") jmlIzin++;
+      else if (item.status === "SAKIT") jmlSakit++;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.jam}</td>
+        <td><strong>${item.nama}</strong><br><small style="color:#64748b">${item.keterangan}</small></td>
+        <td>${item.divisi}</td>
+        <td><span class="badge bg-${item.status}">${item.nilaiForm || item.status}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const belum = DATA_RELAWAN.length - new Set(list.map(i => i.nama)).size;
+    document.getElementById("ringkasanStats").innerHTML = `
+      <span class="stat-pill">✔ Hadir: ${jmlHadir}</span>
+      <span class="stat-pill">⚠ Izin: ${jmlIzin}</span>
+      <span class="stat-pill">✚ Sakit: ${jmlSakit}</span>
+      <span class="stat-pill">⏳ Belum Absen: ${belum}</span>
+    `;
+  }
+
+  function hapusLokal() {
+    if (confirm("Bersihkan daftar tampilan hari ini? (Data di Google Sheets tetap aman)")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderTabel();
+      renderDropdownNama();
+    }
+  }
+
+  renderDropdownNama();
+  renderTabel();
+</script>
+</body>
+</html>
