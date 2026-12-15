@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BGN — Sistem Presensi Relawan MBG</title>
+  <title>BGN — Sistem Presensi Relawan SPPG Sukaraja 1</title>
   <style>
     :root {
       --bgn-navy: #0b2447;
@@ -21,7 +21,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { margin: 0; padding: 0 0 24px; background: var(--bg); color: #1e293b; }
 
-    /* HEADER RESMI ALA APLIKASI BGN */
+    /* HEADER RESMI ALA APLIKASI BGN & SPPG SUKARAJA 1 */
     .bgn-header {
       background: linear-gradient(135deg, var(--bgn-navy) 0%, var(--bgn-blue) 100%);
       color: #ffffff;
@@ -44,20 +44,28 @@
       gap: 12px;
     }
     .bgn-emblem {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #0b192c;
+      border: 2px solid #fbbf24;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    .bgn-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
     }
     .bgn-title-wrap small {
       display: block;
       font-size: 0.72rem;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       color: #fcd34d;
       font-weight: 700;
@@ -433,19 +441,16 @@
 </head>
 <body>
 
-<!-- HEADER RESMI BGN -->
+<!-- HEADER RESMI BGN & SPPG SUKARAJA 1 -->
 <header class="bgn-header">
   <div class="bgn-header-inner">
     <div class="bgn-brand">
-      <div class="bgn-emblem" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FCD34D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <path d="M9 12l2 2 4-4"/>
-        </svg>
+      <div class="bgn-emblem" aria-label="Logo SPPG Sukaraja 1">
+        <img src="SPPG SUKARAJA 1.jpg" alt="Logo SPPG Lombok Tengah Praya Timur Sukaraja 1">
       </div>
       <div class="bgn-title-wrap">
-        <small>Badan Gizi Nasional • Program MBG</small>
-        <h1>Sistem Presensi Relawan SPPG SUKARAJA 1</h1>
+        <small>SPPG Sukaraja 1 • Praya Timur, Lombok Tengah</small>
+        <h1>Sistem Presensi Relawan MBG</h1>
       </div>
     </div>
     <div class="bgn-clock-box">
@@ -476,7 +481,7 @@
         <h2 class="section-title">Identifikasi Akun Relawan / Pegawai</h2>
       </div>
       <p style="margin: 0 0 8px; color: #475569; font-size: 0.88rem;">
-        Silakan pilih nama Anda pada daftar personel SPPG untuk memulai presensi harian.
+        Silakan pilih nama Anda pada daftar personel SPPG Sukaraja 1 untuk memulai presensi harian.
       </p>
 
       <label for="pilihAkun">Nama Personel / Relawan</label>
@@ -497,7 +502,7 @@
 
       <div class="profil-box">
         <div>
-          <span class="profil-badge">PERSONEL AKTIF SPPG</span>
+          <span class="profil-badge">PERSONEL AKTIF SPPG SUKARAJA 1</span>
           <div class="profil-nama" id="namaAktif">-</div>
           <div class="profil-jabatan" id="divisiAktif">-</div>
         </div>
@@ -546,7 +551,7 @@
     <!-- FORM LOGIN ADMIN -->
     <div id="adminLoginCard" class="card no-print">
       <div class="section-header">
-        <h2 class="section-title">Otorisasi Admin — Rekap Presensi BGN</h2>
+        <h2 class="section-title">Otorisasi Admin — Rekap Presensi SPPG Sukaraja 1</h2>
       </div>
       <p style="margin: 0 0 8px; color: #475569; font-size: 0.88rem;">
         Halaman rekapitulasi presensi hanya diperuntukkan bagi Admin SPPG. Masukkan PIN Admin untuk melanjutkan.
@@ -696,7 +701,7 @@
   </div>
 
   <div class="bgn-footer no-print">
-    Sistem Presensi Digital Relawan SPPG • Badan Gizi Nasional (MBG)
+    Sistem Presensi Digital Relawan SPPG Sukaraja 1 • Praya Timur, Lombok Tengah
   </div>
 
 </div>
@@ -706,7 +711,7 @@
   <div class="floating-modal" onclick="event.stopPropagation()">
     <div class="floating-icon">✓</div>
     <h3 class="floating-title">Presensi Berhasil Tercatat!</h3>
-    <p class="floating-sub">Data kehadiran Anda telah terkirim ke sistem SPPG BGN.</p>
+    <p class="floating-sub">Data kehadiran Anda telah terkirim ke sistem SPPG Sukaraja 1.</p>
 
     <div class="floating-detail">
       <div class="floating-row">
@@ -795,7 +800,6 @@
   const RADIUS_MAKS_METER = 300;
 
   const DATA_KARYAWAN = [
-	{ nama: "USWATUN NISA, S.Tr. Gz", divisi: "KEPALA SPPG" },
 	{ nama: "GINA KHOLIDAYANTI, Ak", divisi: "AKUNTAN" },
 	{ nama: "BQ. ASMA RANI, S.Tr.Gz", divisi: "AHLI GIZI" },
     { nama: "IRMA ZAMRONI", divisi: "Asisten Lapangan" },
@@ -1312,7 +1316,6 @@
       arrAsal[idx] = updatedItem;
       localStorage.setItem(keyAsal, JSON.stringify(arrAsal));
     } else {
-      // Hapus dari tanggal lama, pindahkan ke tanggal baru
       arrAsal.splice(idx, 1);
       if (arrAsal.length === 0) {
         localStorage.removeItem(keyAsal);
@@ -1518,7 +1521,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Rekap_Presensi_BGN_MBG_${dariStr}_sd_${sampaiStr}.csv`;
+    a.download = `Rekap_Presensi_SPPG_Sukaraja1_${dariStr}_sd_${sampaiStr}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
