@@ -296,6 +296,16 @@
       display: none; margin-top: 10px; padding: 10px; border-radius: 8px;
       background: #fee2e2; color: #991b1b; font-weight: 600; font-size: 0.88rem;
     }
+    .sync-status {
+      font-size: 0.78rem;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 5px 10px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
 
     /* NOTIFIKASI MENGAMBANG & MODAL EDIT */
     .floating-overlay {
@@ -579,12 +589,15 @@
           <div id="subJudulRentang" style="font-size: 0.82rem; color: #475569; margin-top: 4px;">Periode Rekap: -</div>
         </div>
         <div class="no-print" style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn-light" onclick="renderRekap(true)">🔄 Refresh Data</button>
           <button class="btn-success" onclick="exportCSV()">📥 Export CSV</button>
           <button class="btn-primary" onclick="window.print()">🖨️ Cetak Laporan</button>
           <button class="btn-danger" onclick="resetRentangDipilih()">🗑️ Hapus Rentang</button>
           <button class="btn-light" onclick="logoutAdmin()">Keluar Admin</button>
         </div>
       </div>
+
+      <div id="syncStatus" class="sync-status no-print">☁️ Terhubung ke Google Sheets SPPG Sukaraja 1</div>
 
       <!-- RINGKASAN STATISTIK SEMUA STATUS -->
       <div class="stat-grid">
@@ -755,6 +768,7 @@
 
     <input type="hidden" id="editTanggalAsal">
     <input type="hidden" id="editRecordId">
+    <input type="hidden" id="editRowNumber">
 
     <label for="editNama" style="margin-top: 6px;">Nama Personel</label>
     <select id="editNama"></select>
@@ -791,6 +805,8 @@
 <iframe name="hidden_iframe" id="hidden_iframe" style="display: none;"></iframe>
 
 <script>
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPe1Sg5WOQZaM30TjmMvissLw9V7nttF1PvhDNlNbgSt-5PL0JrvkBEJdrG4WQgqBxGQ/exec";
+
   const FORM_ID = "1FAIpQLSem-tLNP6L6HNBaHs_Puagul4caU_VUjpxExGpFoRdkqfJrgQ";
   const ENTRY_NAMA       = "entry.114598441";
   const ENTRY_DIVISI     = "entry.1660755630";
@@ -798,7 +814,7 @@
   const ENTRY_KETERANGAN = "entry.1879176379";
 
   // PIN khusus akses Menu Rekap Admin
-  const PIN_ADMIN = "123456";
+  const PIN_ADMIN = "070593";
 
   const KOORDINAT_POSKO = null;
   const RADIUS_MAKS_METER = 300;
@@ -827,7 +843,7 @@
     { nama: "NURMA ROSITA", divisi: "Pemorsian" },
     { nama: "FAHMIATUN", divisi: "Pemorsian" },
     { nama: "BQ. HAYATUNNUPUS", divisi: "Pemorsian" },
-    { nama: "RENI YULIANTI", divisi: "Pemorsian" },
+    { nama: "RENI YULIARTI", divisi: "Pemorsian" },
     { nama: "SAPARUDDIN", divisi: "Pemorsian" },
     { nama: "M. HARIADI", divisi: "Pemorsian" },
     { nama: "KAMARUDDIN", divisi: "Pemorsian" },
@@ -843,12 +859,12 @@
     { nama: "MUSLIAH", divisi: "Dishwasher" },
     { nama: "SAEFULLAH", divisi: "Distribusi / Driver" },
     { nama: "MAHNAN", divisi: "Distribusi / Driver" },
-    { nama: "IZUDIN", divisi: "Distribusi / Kenek" },
+    { nama: "MUHAMMAD IZUDIN", divisi: "Distribusi / Kenek" },
     { nama: "ALAMSYAH", divisi: "Distribusi / Kenek" },
     { nama: "RABIATUL ADAWIAH", divisi: "Cleaning Service" },
     { nama: "MUNAH", divisi: "Cleaning Service" },
     { nama: "ABDUL MUHIR", divisi: "Security" },
-    { nama: "L. HAERUL", divisi: "Security" }
+    { nama: "L. HAERUL ANWAR", divisi: "Security" }
   ];
 
   const USER_KEY = "mbg_user_login";
@@ -858,6 +874,8 @@
   let fotoWajahDataUrl = "";
   let koordinatSaatIni = null;
   let notifTimer = null;
+  let dataCloudCache = null;
+  let dataTampilTerakhir = [];
 
   function getTanggalLokalISO(offsetHari = 0) {
     const d = new Date();
@@ -871,6 +889,7 @@
   function formatTanggalIndo(isoStr) {
     if (!isoStr) return "-";
     const d = new Date(isoStr + "T00:00:00");
+    if (isNaN(d.getTime())) return isoStr;
     return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
 
@@ -922,7 +941,7 @@
     document.getElementById("adminLoginCard").style.display = loggedIn ? "none" : "block";
     document.getElementById("adminRekapKonten").style.display = loggedIn ? "block" : "none";
     if (loggedIn) {
-      renderRekap();
+      renderRekap(true);
     }
   }
 
@@ -1138,6 +1157,16 @@
     }
   }
 
+  function kirimKeAppsScript(payload) {
+    if (!APPS_SCRIPT_URL) return Promise.resolve();
+    return fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
   function kirimAbsen(nilaiForm, statusPendek) {
     const nama = localStorage.getItem(USER_KEY);
     const user = DATA_KARYAWAN.find(k => k.nama === nama);
@@ -1147,12 +1176,14 @@
     const adaFoto = Boolean(fotoWajahDataUrl);
     const adaGps = Boolean(koordinatSaatIni);
     const infoFoto = adaFoto ? "Foto Wajah" : "Tanpa Foto";
+    const gpsStr = adaGps ? `${koordinatSaatIni.lat},${koordinatSaatIni.lng}` : "";
     const infoGps = adaGps
-      ? `GPS: ${koordinatSaatIni.lat},${koordinatSaatIni.lng} (±${koordinatSaatIni.acc}m)`
+      ? `GPS: ${gpsStr} (±${koordinatSaatIni.acc}m)`
       : "GPS: Tidak tersedia";
 
     const keteranganLengkap = `${ketDasar} | ${infoFoto} | ${infoGps}`;
 
+    // Kirim ke Google Form
     const form = document.createElement("form");
     form.action = `https://docs.google.com/forms/d/e/${FORM_ID}/formResponse`;
     form.method = "POST";
@@ -1178,23 +1209,39 @@
     document.body.removeChild(form);
 
     const tglSekarang = getTanggalLokalISO(0);
-    const keySimpan = "mbg_rekap_" + tglSekarang;
     const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    const list = JSON.parse(localStorage.getItem(keySimpan) || "[]");
+    const recordId = "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
 
+    // Kirim terpusat ke Google Sheets via Apps Script
+    kirimKeAppsScript({
+      action: "create",
+      id: recordId,
+      tanggal: tglSekarang,
+      jam,
+      nama: user.nama,
+      divisi: user.divisi,
+      status: nilaiForm,
+      ket: keteranganLengkap,
+      gps: gpsStr
+    });
+
+    // Simpan salinan lokal perangkat ini juga
+    const keySimpan = "mbg_rekap_" + tglSekarang;
+    const list = JSON.parse(localStorage.getItem(keySimpan) || "[]");
     list.unshift({
-      id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      id: recordId,
       tanggal: tglSekarang,
       jam,
       nama: user.nama,
       divisi: user.divisi,
       status: statusPendek,
       ket: ketDasar,
-      gps: adaGps ? `${koordinatSaatIni.lat},${koordinatSaatIni.lng}` : "",
+      gps: gpsStr,
       akurasi: adaGps ? `±${koordinatSaatIni.acc}m` : "",
       foto: fotoWajahDataUrl
     });
     localStorage.setItem(keySimpan, JSON.stringify(list));
+    dataCloudCache = null;
 
     tampilkanNotifMengambang({
       nama: user.nama,
@@ -1232,44 +1279,65 @@
     return hasil;
   }
 
-  function ambilDataRentang(dariStr, sampaiStr) {
+  function ambilDataLokalRentang(dariStr, sampaiStr) {
     const tanggalList = getDaftarTanggalDalamRentang(dariStr, sampaiStr);
     const semuaData = [];
     tanggalList.forEach(tgl => {
       const key = "mbg_rekap_" + tgl;
       const arr = JSON.parse(localStorage.getItem(key) || "[]");
-      let perluSimpanId = false;
-
       arr.forEach((item, idx) => {
-        if (!item.id) {
-          item.id = "legacy_" + tgl + "_" + idx + "_" + Math.random().toString(36).slice(2, 6);
-          perluSimpanId = true;
-        }
         semuaData.push({
           ...item,
+          id: item.id || ("local_" + tgl + "_" + idx),
           tanggal: item.tanggal || tgl
         });
       });
-
-      if (perluSimpanId) {
-        localStorage.setItem(key, JSON.stringify(arr));
-      }
     });
-    return { tanggalList, semuaData };
+    return semuaData;
+  }
+
+  async function ambilDataRentang(dariStr, sampaiStr, forceRefresh = false) {
+    const tanggalList = getDaftarTanggalDalamRentang(dariStr, sampaiStr);
+    const lokalData = ambilDataLokalRentang(dariStr, sampaiStr);
+
+    if (!APPS_SCRIPT_URL) {
+      return { tanggalList, semuaData: lokalData, sumber: "lokal" };
+    }
+
+    if (!forceRefresh && Array.isArray(dataCloudCache)) {
+      const filteredCloud = dataCloudCache.filter(item => tanggalList.includes(item.tanggal));
+      return { tanggalList, semuaData: filteredCloud, sumber: "cloud" };
+    }
+
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const json = await res.json();
+      if (json && json.status === "ok" && Array.isArray(json.data)) {
+        dataCloudCache = json.data;
+        const filteredCloud = dataCloudCache.filter(item => tanggalList.includes(item.tanggal));
+        return { tanggalList, semuaData: filteredCloud, sumber: "cloud" };
+      }
+    } catch (err) {
+      // Jika gagal ambil dari cloud, gunakan data lokal
+    }
+
+    return { tanggalList, semuaData: lokalData, sumber: "lokal" };
   }
 
   // FUNGSI EDIT & HAPUS LOG PRESENSI
-  function bukaModalEdit(tgl, recordId) {
+  function bukaModalEdit(tgl, recordId, rowNumber = "") {
     if (!isAdminLoggedIn()) return;
-    const arr = JSON.parse(localStorage.getItem("mbg_rekap_" + tgl) || "[]");
-    const item = arr.find(x => x.id === recordId);
+    const item = dataTampilTerakhir.find(x => String(x.id) === String(recordId) && x.tanggal === tgl)
+      || dataTampilTerakhir.find(x => String(x.id) === String(recordId));
+
     if (!item) {
       alert("Data presensi tidak ditemukan.");
       return;
     }
 
-    document.getElementById("editTanggalAsal").value = tgl;
-    document.getElementById("editRecordId").value = recordId;
+    document.getElementById("editTanggalAsal").value = item.tanggal || tgl;
+    document.getElementById("editRecordId").value = item.id;
+    document.getElementById("editRowNumber").value = item.rowNumber || rowNumber || "";
     document.getElementById("editNama").value = item.nama;
     document.getElementById("editTanggal").value = item.tanggal || tgl;
     document.getElementById("editJam").value = item.jam || "";
@@ -1283,10 +1351,11 @@
     document.getElementById("editModalOverlay").classList.remove("show");
   }
 
-  function simpanEditLog() {
+  async function simpanEditLog() {
     if (!isAdminLoggedIn()) return;
     const tglAsal = document.getElementById("editTanggalAsal").value;
     const recordId = document.getElementById("editRecordId").value;
+    const rowNumber = document.getElementById("editRowNumber").value;
     const namaBaru = document.getElementById("editNama").value;
     const tglBaru = document.getElementById("editTanggal").value || tglAsal;
     const jamBaru = document.getElementById("editJam").value.trim() || "00.00";
@@ -1294,64 +1363,77 @@
     const ketBaru = document.getElementById("editKet").value.trim() || "-";
 
     const userBaru = DATA_KARYAWAN.find(k => k.nama === namaBaru);
+    const divisiBaru = userBaru ? userBaru.divisi : "";
+
+    // Update lokal jika ada
     const keyAsal = "mbg_rekap_" + tglAsal;
     const arrAsal = JSON.parse(localStorage.getItem(keyAsal) || "[]");
     const idx = arrAsal.findIndex(x => x.id === recordId);
-
-    if (idx === -1) {
-      alert("Data gagal diperbarui karena catatan tidak ditemukan.");
-      tutupModalEdit();
-      return;
+    if (idx !== -1) {
+      const updatedLocal = {
+        ...arrAsal[idx],
+        nama: namaBaru,
+        divisi: divisiBaru || arrAsal[idx].divisi,
+        tanggal: tglBaru,
+        jam: jamBaru,
+        status: statusBaru,
+        ket: ketBaru
+      };
+      if (tglBaru === tglAsal) {
+        arrAsal[idx] = updatedLocal;
+        localStorage.setItem(keyAsal, JSON.stringify(arrAsal));
+      } else {
+        arrAsal.splice(idx, 1);
+        localStorage.setItem(keyAsal, JSON.stringify(arrAsal));
+        const arrBaru = JSON.parse(localStorage.getItem("mbg_rekap_" + tglBaru) || "[]");
+        arrBaru.unshift(updatedLocal);
+        localStorage.setItem("mbg_rekap_" + tglBaru, JSON.stringify(arrBaru));
+      }
     }
 
-    const updatedItem = {
-      ...arrAsal[idx],
-      nama: namaBaru,
-      divisi: userBaru ? userBaru.divisi : arrAsal[idx].divisi,
-      tanggal: tglBaru,
-      jam: jamBaru,
-      status: statusBaru,
-      ket: ketBaru
-    };
-
-    if (tglBaru === tglAsal) {
-      arrAsal[idx] = updatedItem;
-      localStorage.setItem(keyAsal, JSON.stringify(arrAsal));
-    } else {
-      arrAsal.splice(idx, 1);
-      if (arrAsal.length === 0) {
-        localStorage.removeItem(keyAsal);
-      } else {
-        localStorage.setItem(keyAsal, JSON.stringify(arrAsal));
-      }
-      const keyBaru = "mbg_rekap_" + tglBaru;
-      const arrBaru = JSON.parse(localStorage.getItem(keyBaru) || "[]");
-      arrBaru.unshift(updatedItem);
-      localStorage.setItem(keyBaru, JSON.stringify(arrBaru));
+    if (rowNumber) {
+      await kirimKeAppsScript({
+        action: "edit",
+        rowNumber: Number(rowNumber),
+        nama: namaBaru,
+        divisi: divisiBaru,
+        status: statusBaru,
+        ket: ketBaru,
+        tanggal: tglBaru,
+        jam: jamBaru
+      });
     }
 
     tutupModalEdit();
-    renderRekap();
+    setTimeout(() => renderRekap(true), 600);
   }
 
-  function hapusLogPresensi(tgl, recordId, namaPersonel) {
+  async function hapusLogPresensi(tgl, recordId, namaPersonel, rowNumber = "") {
     if (!isAdminLoggedIn()) return;
     if (!confirm(`Hapus catatan presensi milik ${namaPersonel} pada tanggal ${formatTanggalIndo(tgl)}?`)) {
       return;
     }
+
     const key = "mbg_rekap_" + tgl;
     const arr = JSON.parse(localStorage.getItem(key) || "[]");
     const sisa = arr.filter(x => x.id !== recordId);
-
     if (sisa.length === 0) {
       localStorage.removeItem(key);
     } else {
       localStorage.setItem(key, JSON.stringify(sisa));
     }
-    renderRekap();
+
+    if (rowNumber) {
+      await kirimKeAppsScript({
+        action: "delete",
+        rowNumber: Number(rowNumber)
+      });
+    }
+
+    setTimeout(() => renderRekap(true), 600);
   }
 
-  function renderRekap() {
+  async function renderRekap(forceRefresh = false) {
     if (!isAdminLoggedIn()) return;
 
     let dariStr = document.getElementById("tglDari").value || getTanggalLokalISO(0);
@@ -1364,17 +1446,26 @@
 
     const divisiDipilih = document.getElementById("filterDivisi").value;
     const kataKunci = document.getElementById("filterCari").value.trim().toLowerCase();
+    const syncEl = document.getElementById("syncStatus");
+
+    syncEl.textContent = "⏳ Memuat data presensi terbaru dari Google Sheets...";
 
     document.getElementById("subJudulRentang").textContent =
       `Periode: ${formatTanggalIndo(dariStr)} s/d ${formatTanggalIndo(sampaiStr)} (Semua Status)`;
 
-    const { semuaData } = ambilDataRentang(dariStr, sampaiStr);
+    const { semuaData, sumber } = await ambilDataRentang(dariStr, sampaiStr, forceRefresh);
+
+    syncEl.textContent = sumber === "cloud"
+      ? "☁️ Tersinkronisasi langsung dengan Google Sheets SPPG Sukaraja 1"
+      : "💾 Menampilkan data lokal perangkat (cek koneksi / deployment Web App jika perlu sinkronisasi cloud)";
 
     const dataTersaring = semuaData.filter(item => {
       const cocokDiv = !divisiDipilih || item.divisi === divisiDipilih;
-      const cocokNama = !kataKunci || item.nama.toLowerCase().includes(kataKunci);
+      const cocokNama = !kataKunci || String(item.nama || "").toLowerCase().includes(kataKunci);
       return cocokDiv && cocokNama;
     });
+
+    dataTampilTerakhir = dataTersaring;
 
     let jmlHadir = 0, jmlIzin = 0, jmlSakit = 0, jmlAlfa = 0;
     dataTersaring.forEach(item => {
@@ -1384,7 +1475,7 @@
       else if (item.status === "ALFA") jmlAlfa++;
     });
 
-    const absenPadaTglAkhir = JSON.parse(localStorage.getItem("mbg_rekap_" + sampaiStr) || "[]");
+    const absenPadaTglAkhir = semuaData.filter(i => i.tanggal === sampaiStr);
     const setSudahAkhir = new Set(absenPadaTglAkhir.map(i => i.nama));
     const belumAbsenAkhir = DATA_KARYAWAN.filter(k => {
       const belum = !setSudahAkhir.has(k.nama);
@@ -1450,7 +1541,8 @@
           ? `<a class="map-link" target="_blank" href="https://www.google.com/maps?q=${item.gps}">📍 ${item.gps}</a><br><small style="color:#64748b">${item.akurasi || ""}</small>`
           : `<small style="color:#94a3b8;">Tidak tersedia</small>`;
 
-        const safeNama = item.nama.replace(/'/g, "\\'");
+        const safeNama = String(item.nama || "").replace(/'/g, "\\'");
+        const rowNumVal = item.rowNumber ? `'${item.rowNumber}'` : "''";
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
@@ -1463,8 +1555,8 @@
           <td>${mapHtml}</td>
           <td class="no-print">
             <div class="aksi-group">
-              <button type="button" class="btn-sm-edit" onclick="bukaModalEdit('${item.tanggal}', '${item.id}')">✏️ Edit</button>
-              <button type="button" class="btn-sm-del" onclick="hapusLogPresensi('${item.tanggal}', '${item.id}', '${safeNama}')">🗑️ Hapus</button>
+              <button type="button" class="btn-sm-edit" onclick="bukaModalEdit('${item.tanggal}', '${item.id}', ${rowNumVal})">✏️ Edit</button>
+              <button type="button" class="btn-sm-del" onclick="hapusLogPresensi('${item.tanggal}', '${item.id}', '${safeNama}', ${rowNumVal})">🗑️ Hapus</button>
             </div>
           </td>
         `;
@@ -1492,11 +1584,11 @@
     }
   }
 
-  function exportCSV() {
+  async function exportCSV() {
     if (!isAdminLoggedIn()) return;
     const dariStr = document.getElementById("tglDari").value || getTanggalLokalISO(0);
     const sampaiStr = document.getElementById("tglSampai").value || getTanggalLokalISO(0);
-    const { semuaData } = ambilDataRentang(dariStr, sampaiStr);
+    const { semuaData } = await ambilDataRentang(dariStr, sampaiStr, false);
 
     if (semuaData.length === 0) {
       alert(`Tidak ada data presensi pada rentang ${dariStr} s/d ${sampaiStr}.`);
@@ -1534,9 +1626,9 @@
     const sampaiStr = document.getElementById("tglSampai").value || getTanggalLokalISO(0);
     const tanggalList = getDaftarTanggalDalamRentang(dariStr, sampaiStr);
 
-    if (confirm(`Hapus semua data rekap lokal pada rentang ${dariStr} s/d ${sampaiStr} (${tanggalList.length} hari)?`)) {
+    if (confirm(`Hapus data rekap lokal pada rentang ${dariStr} s/d ${sampaiStr} (${tanggalList.length} hari)? Data di Google Sheets tidak ikut terhapus otomatis.`)) {
       tanggalList.forEach(tgl => localStorage.removeItem("mbg_rekap_" + tgl));
-      renderRekap();
+      renderRekap(true);
     }
   }
 
