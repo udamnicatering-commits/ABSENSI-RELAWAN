@@ -44,23 +44,16 @@
       gap: 12px;
     }
     .bgn-emblem {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: #0b192c;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.22), rgba(11, 25, 44, 0.85));
       border: 2px solid #fbbf24;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-    }
-    .bgn-emblem img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28), inset 0 0 12px rgba(251, 191, 36, 0.2);
     }
     .bgn-title-wrap small {
       display: block;
@@ -446,7 +439,18 @@
   <div class="bgn-header-inner">
     <div class="bgn-brand">
       <div class="bgn-emblem" aria-label="Logo SPPG Sukaraja 1">
-        <img src="SPPG SUKARAJA 1.jpg" alt="Logo SPPG Lombok Tengah Praya Timur Sukaraja 1">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FDE68A"/>
+              <stop offset="55%" stop-color="#F59E0B"/>
+              <stop offset="100%" stop-color="#D97706"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 3L30 8V18.5C30 26.2 24.8 31.8 18 34C11.2 31.8 6 26.2 6 18.5V8L18 3Z" fill="#0F294A" stroke="url(#goldGrad)" stroke-width="2.2"/>
+          <path d="M18 8.5L19.7 12.2L23.7 12.7L20.8 15.5L21.5 19.5L18 17.6L14.5 19.5L15.2 15.5L12.3 12.7L16.3 12.2L18 8.5Z" fill="url(#goldGrad)"/>
+          <path d="M12.5 23.5L16.2 27.2L24 19.4" stroke="#FDE68A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
       <div class="bgn-title-wrap">
         <small>SPPG Sukaraja 1 • Praya Timur, Lombok Tengah</small>
@@ -794,14 +798,12 @@
   const ENTRY_KETERANGAN = "entry.1879176379";
 
   // PIN khusus akses Menu Rekap Admin
-  const PIN_ADMIN = "070593";
+  const PIN_ADMIN = "123456";
 
   const KOORDINAT_POSKO = null;
   const RADIUS_MAKS_METER = 300;
 
   const DATA_KARYAWAN = [
-	{ nama: "GINA KHOLIDAYANTI, Ak", divisi: "AKUNTAN" },
-	{ nama: "BQ. ASMA RANI, S.Tr.Gz", divisi: "AHLI GIZI" },
     { nama: "IRMA ZAMRONI", divisi: "Asisten Lapangan" },
     { nama: "M. FAHRORROZI", divisi: "CO. Cooking" },
     { nama: "MULYANTI", divisi: "Cooking" },
@@ -825,7 +827,7 @@
     { nama: "NURMA ROSITA", divisi: "Pemorsian" },
     { nama: "FAHMIATUN", divisi: "Pemorsian" },
     { nama: "BQ. HAYATUNNUPUS", divisi: "Pemorsian" },
-    { nama: "RENI YULIARTI", divisi: "Pemorsian" },
+    { nama: "RENI YULIANTI", divisi: "Pemorsian" },
     { nama: "SAPARUDDIN", divisi: "Pemorsian" },
     { nama: "M. HARIADI", divisi: "Pemorsian" },
     { nama: "KAMARUDDIN", divisi: "Pemorsian" },
@@ -841,12 +843,12 @@
     { nama: "MUSLIAH", divisi: "Dishwasher" },
     { nama: "SAEFULLAH", divisi: "Distribusi / Driver" },
     { nama: "MAHNAN", divisi: "Distribusi / Driver" },
-    { nama: "MUHAMMAD IZUDIN", divisi: "Distribusi / Kenek" },
+    { nama: "IZUDIN", divisi: "Distribusi / Kenek" },
     { nama: "ALAMSYAH", divisi: "Distribusi / Kenek" },
     { nama: "RABIATUL ADAWIAH", divisi: "Cleaning Service" },
     { nama: "MUNAH", divisi: "Cleaning Service" },
     { nama: "ABDUL MUHIR", divisi: "Security" },
-    { nama: "L. HAERUL ANWAR", divisi: "Security" }
+    { nama: "L. HAERUL", divisi: "Security" }
   ];
 
   const USER_KEY = "mbg_user_login";
