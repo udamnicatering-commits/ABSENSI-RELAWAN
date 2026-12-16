@@ -612,31 +612,39 @@
         padding-bottom: 6px !important;
       }
       .stat-grid {
-        grid-template-columns: repeat(6, 1fr) !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
         gap: 6px !important;
         margin: 8px 0 10px !important;
       }
       .stat-box {
-        padding: 7px 5px !important;
+        flex: 1 1 0 !important;
+        padding: 7px 4px !important;
+        min-width: 0 !important;
       }
-      .stat-num { font-size: 1.1rem !important; }
-      .stat-lbl { font-size: 0.64rem !important; }
+      .stat-num { font-size: 1.05rem !important; }
+      .stat-lbl { font-size: 0.62rem !important; }
       h2 {
-        margin: 12px 0 6px !important;
+        margin: 10px 0 6px !important;
         font-size: 0.92rem !important;
         page-break-after: avoid;
         break-after: avoid;
       }
       .charts-dual-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 10px !important;
+        display: block !important;
         margin: 6px 0 12px !important;
       }
       .exec-chart-card {
+        display: block !important;
+        width: 100% !important;
+        margin-bottom: 10px !important;
         padding: 10px 12px !important;
         box-shadow: none !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
+      }
+      #chartBulananContainer svg {
+        width: 100% !important;
+        height: 210px !important;
+        max-width: 100% !important;
       }
       .divisi-list { gap: 5px !important; }
       .divisi-row-item { padding: 5px 8px !important; }
@@ -1759,6 +1767,38 @@
   }
 
   // =========================================================================
+  // PENGELOMPOKAN DIVISI UNTUK GRAFIK PERSENTASE KEHADIRAN PER DIVISI
+  // ASLAP, CS, SECURITY, Driver/Kenek berdiri sendiri; CO. xxx digabung ke xxx
+  // =========================================================================
+  const URUTAN_KELOMPOK_DIVISI = [
+    "ASLAP",
+    "Cooking",
+    "Persiapan",
+    "Pemorsian",
+    "Dishwasher",
+    "Driver/Kenek",
+    "CS",
+    "SECURITY"
+  ];
+
+  function getKelompokDivisiGrafik(divisiAsli) {
+    const raw = String(divisiAsli || "").trim();
+    const low = raw.toLowerCase();
+
+    if (!raw) return "Lainnya";
+    if (low === "asisten lapangan" || low === "aslap") return "ASLAP";
+    if (low === "cleaning service" || low === "cs") return "CS";
+    if (low === "security" || low === "scurity") return "SECURITY";
+    if (low.includes("distribusi") || low.includes("driver") || low.includes("kenek")) {
+      return "Driver/Kenek";
+    }
+    if (low.startsWith("co.") || low.startsWith("co ")) {
+      return raw.replace(/^co\.?\s*/i, "").trim();
+    }
+    return raw;
+  }
+
+  // =========================================================================
   // GRAFIK 1: PERSENTASE KEHADIRAN PER DIVISI (MODERN EXECUTIVE PROGRESS)
   // =========================================================================
   function renderGrafikDivisi(dataTersaring, divisiDipilih) {
@@ -1766,22 +1806,34 @@
     const avgBadge = document.getElementById("avgDivisiBadge");
     if (!container) return;
 
-    const listDivisi = divisiDipilih ? [divisiDipilih] : daftarDivisi;
+    const kelompokFilter = divisiDipilih ? getKelompokDivisiGrafik(divisiDipilih) : "";
 
-    const statsDivisi = listDivisi.map(div => {
-      const anggota = DATA_KARYAWAN.filter(k => k.divisi === div);
-      const logs = dataTersaring.filter(d => d.divisi === div);
+    const semuaKelompokSet = new Set(URUTAN_KELOMPOK_DIVISI);
+    DATA_KARYAWAN.forEach(k => semuaKelompokSet.add(getKelompokDivisiGrafik(k.divisi)));
+    dataTersaring.forEach(d => semuaKelompokSet.add(getKelompokDivisiGrafik(d.divisi)));
+
+    const listKelompok = kelompokFilter
+      ? [kelompokFilter]
+      : [...semuaKelompokSet].sort((a, b) => {
+          const idxA = URUTAN_KELOMPOK_DIVISI.indexOf(a);
+          const idxB = URUTAN_KELOMPOK_DIVISI.indexOf(b);
+          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          if (idxA !== -1) return -1;
+          if (idxB !== -1) return 1;
+          return a.localeCompare(b);
+        });
+
+    const statsDivisi = listKelompok.map(kel => {
+      const anggota = DATA_KARYAWAN.filter(k => getKelompokDivisiGrafik(k.divisi) === kel);
+      const logs = dataTersaring.filter(d => getKelompokDivisiGrafik(d.divisi) === kel);
       const h = logs.filter(d => d.status === "HADIR").length;
       const i = logs.filter(d => d.status === "IZIN").length;
       const s = logs.filter(d => d.status === "SAKIT").length;
       const a = logs.filter(d => d.status === "ALFA").length;
       const total = logs.length;
       const pct = total > 0 ? Math.round((h / total) * 100) : 0;
-      return { divisi: div, jumlahAnggota: anggota.length, h, i, s, a, total, pct };
+      return { divisi: kel, jumlahAnggota: anggota.length, h, i, s, a, total, pct };
     });
-
-    // Urutkan dari persentase tertinggi, lalu total terbanyak
-    statsDivisi.sort((a, b) => (b.pct - a.pct) || (b.total - a.total) || a.divisi.localeCompare(b.divisi));
 
     const divisiAktif = statsDivisi.filter(d => d.total > 0);
     const rataPct = divisiAktif.length > 0
@@ -2258,6 +2310,12 @@
       renderRekap(true);
     }
   }
+
+  window.addEventListener("beforeprint", () => {
+    if (isAdminLoggedIn()) {
+      renderRekap(false);
+    }
+  });
 
   const tersimpan = localStorage.getItem(USER_KEY);
   if (tersimpan) tampilkanHalaman(tersimpan);
