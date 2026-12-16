@@ -418,32 +418,125 @@
     .stat-num { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
     .stat-lbl { font-size: 0.72rem; font-weight: 700; opacity: 0.95; }
 
-    /* Box Diagram Rekapitulasi */
-    .chart-box {
-      background: #f8fafc;
+    /* ======================================================= */
+    /* DASHBOARD 2 GRAFIK MODERN & BERKELAS                    */
+    /* ======================================================= */
+    .charts-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 12px 0 18px;
+    }
+    @media (min-width: 820px) {
+      .charts-dual-grid {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+    }
+    .exec-chart-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 14px;
-      margin: 10px 0 16px;
-    }
-    .chart-legend {
+      border-top: 3px solid var(--bgn-navy);
+      border-radius: 14px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 14px rgba(11, 36, 71, 0.05);
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 10px;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
-    .legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-    .chart-scroll {
-      max-height: 360px;
-      overflow-y: auto;
+    .exec-chart-card.accent-gold {
+      border-top-color: var(--bgn-accent);
+    }
+    .exec-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .exec-chart-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--bgn-navy);
+      margin: 0;
+    }
+    .exec-chart-sub {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .exec-kpi-pill {
+      background: #eff6ff;
+      color: var(--bgn-navy);
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .exec-kpi-pill.gold {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    /* Grafik 1: Progress Bar Modern Per Divisi */
+    .divisi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .divisi-row-item {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px;
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+    .divisi-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .divisi-name {
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .divisi-meta {
+      font-size: 0.73rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .divisi-pct {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--bgn-navy);
+    }
+    .divisi-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+    .divisi-fill-hadir {
+      height: 100%;
+      background: linear-gradient(90deg, #0b2447 0%, #1d4ed8 65%, #15803d 100%);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .divisi-legend-mini {
+      display: flex;
+      gap: 10px;
+      margin-top: 5px;
+      font-size: 0.7rem;
+      color: #475569;
+      font-weight: 600;
     }
 
     /* Filter Bar Rentang Tanggal */
@@ -484,12 +577,74 @@
       margin-top: 10px;
     }
 
+    /* ======================================================= */
+    /* PENGATURAN CETAK RAPI (TANPA JARAK KOSONG BERLEBIH)      */
+    /* ======================================================= */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
-      body { background: #fff; padding: 0; }
-      .bgn-header { background: var(--bgn-navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .card { box-shadow: none; border: none; padding: 0; }
-      .chart-scroll { max-height: none; overflow: visible; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .bgn-header {
+        background: var(--bgn-navy) !important;
+        padding: 12px 14px 16px !important;
+        box-shadow: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 8px 0 0 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .section-header {
+        margin-bottom: 8px !important;
+        padding-bottom: 6px !important;
+      }
+      .stat-grid {
+        grid-template-columns: repeat(6, 1fr) !important;
+        gap: 6px !important;
+        margin: 8px 0 10px !important;
+      }
+      .stat-box {
+        padding: 7px 5px !important;
+      }
+      .stat-num { font-size: 1.1rem !important; }
+      .stat-lbl { font-size: 0.64rem !important; }
+      h2 {
+        margin: 12px 0 6px !important;
+        font-size: 0.92rem !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+      .charts-dual-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin: 6px 0 12px !important;
+      }
+      .exec-chart-card {
+        padding: 10px 12px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .divisi-list { gap: 5px !important; }
+      .divisi-row-item { padding: 5px 8px !important; }
+      .divisi-track { height: 7px !important; }
+      .table-wrap { overflow: visible !important; }
+      table { font-size: 0.75rem !important; }
+      th, td { padding: 5px 6px !important; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
       #halamanInput { display: none !important; }
       #halamanRekap { display: block !important; }
     }
@@ -723,17 +878,32 @@
         </div>
       </div>
 
-      <!-- DIAGRAM REKAPITULASI DATA KARYAWAN -->
-      <h2>Diagram Rekapitulasi Kehadiran per Personel</h2>
-      <div class="chart-box">
-        <div class="chart-legend">
-          <span class="legend-item"><span class="legend-dot" style="background: var(--hadir);"></span> Hadir</span>
-          <span class="legend-item"><span class="legend-dot" style="background: var(--izin);"></span> Izin</span>
-          <span class="legend-item"><span class="legend-dot" style="background: var(--sakit);"></span> Sakit</span>
-          <span class="legend-item"><span class="legend-dot" style="background: var(--alfa);"></span> Alfa</span>
-          <span id="chartSummaryInfo" style="margin-left: auto; color: var(--bgn-navy);">0 Personel</span>
+      <!-- 2 GRAFIK MODERN & BERKELAS -->
+      <h2>Analitik &amp; Grafik Kehadiran Relawan</h2>
+      <div class="charts-dual-grid">
+        <!-- GRAFIK 1: PER DIVISI & PERSENTASE KEHADIRAN -->
+        <div class="exec-chart-card">
+          <div class="exec-chart-head">
+            <div>
+              <h3 class="exec-chart-title">1. Persentase Kehadiran per Divisi</h3>
+              <div class="exec-chart-sub">Rasio kehadiran terhadap total catatan per unit</div>
+            </div>
+            <span id="avgDivisiBadge" class="exec-kpi-pill">Rata-rata: 0%</span>
+          </div>
+          <div id="chartDivisiContainer" class="divisi-list"></div>
         </div>
-        <div id="diagramRekapContainer" class="chart-scroll"></div>
+
+        <!-- GRAFIK 2: PERSENTASE KEHADIRAN BULANAN -->
+        <div class="exec-chart-card accent-gold">
+          <div class="exec-chart-head">
+            <div>
+              <h3 class="exec-chart-title">2. Tren Persentase Kehadiran Bulanan</h3>
+              <div id="subBulananChart" class="exec-chart-sub">Grafik performa kehadiran per bulan</div>
+            </div>
+            <span id="tahunBulananBadge" class="exec-kpi-pill gold">Tahun 2026</span>
+          </div>
+          <div id="chartBulananContainer" style="width: 100%; overflow-x: auto;"></div>
+        </div>
       </div>
 
       <!-- TABEL 1: REKAP AKUMULASI DETAIL PER KARYAWAN -->
@@ -1551,6 +1721,15 @@
     return semuaData;
   }
 
+  async function ambilSemuaDataTahunan(tahunStr) {
+    const awalTahun = `${tahunStr}-01-01`;
+    const akhirTahun = `${tahunStr}-12-31`;
+    if (Array.isArray(dataCloudCache)) {
+      return dataCloudCache.filter(item => String(item.tanggal || "").startsWith(tahunStr + "-"));
+    }
+    return ambilDataLokalRentang(awalTahun, akhirTahun);
+  }
+
   async function ambilDataRentang(dariStr, sampaiStr, forceRefresh = false) {
     const tanggalList = getDaftarTanggalDalamRentang(dariStr, sampaiStr);
     const lokalData = ambilDataLokalRentang(dariStr, sampaiStr);
@@ -1579,64 +1758,190 @@
     return { tanggalList, semuaData: lokalData, sumber: "lokal" };
   }
 
-  // RENDER DIAGRAM BATANG HORIZONTAL SVG PER PERSONEL
-  function renderDiagramRekap(rowsAkumulasi) {
-    const container = document.getElementById("diagramRekapContainer");
-    const summaryEl = document.getElementById("chartSummaryInfo");
+  // =========================================================================
+  // GRAFIK 1: PERSENTASE KEHADIRAN PER DIVISI (MODERN EXECUTIVE PROGRESS)
+  // =========================================================================
+  function renderGrafikDivisi(dataTersaring, divisiDipilih) {
+    const container = document.getElementById("chartDivisiContainer");
+    const avgBadge = document.getElementById("avgDivisiBadge");
     if (!container) return;
 
-    summaryEl.textContent = `${rowsAkumulasi.length} Personel Ditampilkan`;
+    const listDivisi = divisiDipilih ? [divisiDipilih] : daftarDivisi;
 
-    if (!rowsAkumulasi.length) {
-      container.innerHTML = `<div class="empty-msg">Tidak ada data untuk ditampilkan pada diagram.</div>`;
+    const statsDivisi = listDivisi.map(div => {
+      const anggota = DATA_KARYAWAN.filter(k => k.divisi === div);
+      const logs = dataTersaring.filter(d => d.divisi === div);
+      const h = logs.filter(d => d.status === "HADIR").length;
+      const i = logs.filter(d => d.status === "IZIN").length;
+      const s = logs.filter(d => d.status === "SAKIT").length;
+      const a = logs.filter(d => d.status === "ALFA").length;
+      const total = logs.length;
+      const pct = total > 0 ? Math.round((h / total) * 100) : 0;
+      return { divisi: div, jumlahAnggota: anggota.length, h, i, s, a, total, pct };
+    });
+
+    // Urutkan dari persentase tertinggi, lalu total terbanyak
+    statsDivisi.sort((a, b) => (b.pct - a.pct) || (b.total - a.total) || a.divisi.localeCompare(b.divisi));
+
+    const divisiAktif = statsDivisi.filter(d => d.total > 0);
+    const rataPct = divisiAktif.length > 0
+      ? Math.round(divisiAktif.reduce((acc, cur) => acc + cur.pct, 0) / divisiAktif.length)
+      : 0;
+    if (avgBadge) avgBadge.textContent = `Rata-rata Hadir: ${rataPct}%`;
+
+    if (statsDivisi.length === 0) {
+      container.innerHTML = `<div class="empty-msg">Belum ada data divisi untuk ditampilkan.</div>`;
       return;
     }
 
-    const maxTotal = Math.max(1, ...rowsAkumulasi.map(r => r.h + r.i + r.s + r.a));
-    const labelW = 175;
-    const barAreaW = 460;
-    const rightTextW = 65;
-    const svgW = labelW + barAreaW + rightTextW;
-    const rowH = 30;
-    const topPad = 8;
-    const svgH = topPad + rowsAkumulasi.length * rowH + 10;
-
-    const barsSvg = rowsAkumulasi.map((r, idx) => {
-      const y = topPad + idx * rowH;
-      const barY = y + 6;
-      const barH = 16;
-
-      const wH = (r.h / maxTotal) * barAreaW;
-      const wI = (r.i / maxTotal) * barAreaW;
-      const wS = (r.s / maxTotal) * barAreaW;
-      const wA = (r.a / maxTotal) * barAreaW;
-
-      let curX = labelW;
-      const segH = wH > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wH.toFixed(1)}" height="${barH}" rx="2" fill="#15803d"/>` : "";
-      curX += wH;
-      const segI = wI > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wI.toFixed(1)}" height="${barH}" rx="2" fill="#d97706"/>` : "";
-      curX += wI;
-      const segS = wS > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wS.toFixed(1)}" height="${barH}" rx="2" fill="#b91c1c"/>` : "";
-      curX += wS;
-      const segA = wA > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wA.toFixed(1)}" height="${barH}" rx="2" fill="#475569"/>` : "";
-      curX += wA;
-
-      const total = r.h + r.i + r.s + r.a;
-      const namaPendek = r.nama.length > 22 ? r.nama.slice(0, 21) + "…" : r.nama;
+    container.innerHTML = statsDivisi.map(d => {
+      const warnaBar = d.pct >= 85
+        ? "linear-gradient(90deg, #0b2447 0%, #15803d 100%)"
+        : d.pct >= 60
+          ? "linear-gradient(90deg, #0b2447 0%, #2563eb 100%)"
+          : d.total > 0
+            ? "linear-gradient(90deg, #b45309 0%, #d97706 100%)"
+            : "#cbd5e1";
 
       return `
+        <div class="divisi-row-item">
+          <div class="divisi-row-top">
+            <div>
+              <span class="divisi-name">${escapeHtml(d.divisi)}</span>
+              <span class="divisi-meta">(${d.jumlahAnggota} personel)</span>
+            </div>
+            <span class="divisi-pct">${d.total > 0 ? d.pct + "%" : "0%"}</span>
+          </div>
+          <div class="divisi-track">
+            <div class="divisi-fill-hadir" style="width: ${d.pct}%; background: ${warnaBar};"></div>
+          </div>
+          <div class="divisi-legend-mini">
+            <span style="color:#15803d;">Hadir: ${d.h}</span>
+            <span style="color:#d97706;">Izin: ${d.i}</span>
+            <span style="color:#b91c1c;">Sakit: ${d.s}</span>
+            <span style="color:#475569;">Alfa: ${d.a}</span>
+            <span style="margin-left:auto; color:#0b2447;">Total: ${d.total}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // =========================================================================
+  // GRAFIK 2: PERSENTASE KEHADIRAN BULANAN (MODERN SVG AREA & LINE CHART)
+  // =========================================================================
+  function renderGrafikBulanan(semuaDataTahun, tahunStr, divisiDipilih, kataKunci) {
+    const container = document.getElementById("chartBulananContainer");
+    const badgeTahun = document.getElementById("tahunBulananBadge");
+    const subEl = document.getElementById("subBulananChart");
+    if (!container) return;
+
+    if (badgeTahun) badgeTahun.textContent = `Tahun ${tahunStr}`;
+    if (subEl) {
+      subEl.textContent = divisiDipilih
+        ? `Persentase kehadiran bulanan unit ${divisiDipilih}`
+        : `Persentase kehadiran bulanan seluruh relawan`;
+    }
+
+    const namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    const dataFiltered = semuaDataTahun.filter(item => {
+      const cocokDiv = !divisiDipilih || item.divisi === divisiDipilih;
+      const cocokNama = !kataKunci || String(item.nama || "").toLowerCase().includes(kataKunci);
+      return cocokDiv && cocokNama;
+    });
+
+    const bulanan = namaBulan.map((label, idx) => {
+      const mm = String(idx + 1).padStart(2, "0");
+      const prefix = `${tahunStr}-${mm}-`;
+      const logs = dataFiltered.filter(d => String(d.tanggal || "").startsWith(prefix));
+      const h = logs.filter(d => d.status === "HADIR").length;
+      const total = logs.length;
+      const pct = total > 0 ? Math.round((h / total) * 100) : 0;
+      return { label, h, total, pct };
+    });
+
+    const svgW = 540;
+    const svgH = 265;
+    const padL = 38;
+    const padR = 18;
+    const padT = 26;
+    const padB = 42;
+    const plotW = svgW - padL - padR;
+    const plotH = svgH - padT - padB;
+
+    const getX = idx => padL + (idx / 11) * plotW;
+    const getY = pct => padT + plotH - (pct / 100) * plotH;
+
+    // Horizontal grid lines (0%, 25%, 50%, 75%, 100%)
+    const gridLevels = [0, 25, 50, 75, 100];
+    const gridSvg = gridLevels.map(lvl => {
+      const y = getY(lvl).toFixed(1);
+      return `
+        <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" ${lvl === 0 ? "" : 'stroke-dasharray="3,3"'} />
+        <text x="${padL - 6}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#64748b">${lvl}%</text>
+      `;
+    }).join("");
+
+    // Target line at 90%
+    const targetY = getY(90).toFixed(1);
+    const targetLineSvg = `
+      <line x1="${padL}" y1="${targetY}" x2="${svgW - padR}" y2="${targetY}" stroke="#15803d" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.7" />
+      <text x="${svgW - padR}" y="${(Number(targetY) - 4).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="#15803d">Target 90%</text>
+    `;
+
+    // Build smooth cubic bezier path across all 12 months
+    const points = bulanan.map((b, idx) => ({
+      x: getX(idx),
+      y: getY(b.pct),
+      ...b
+    }));
+
+    let linePath = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const cpx = ((p0.x + p1.x) / 2).toFixed(1);
+      linePath += ` C ${cpx} ${p0.y.toFixed(1)}, ${cpx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+
+    const baseY = getY(0).toFixed(1);
+    const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${baseY} L ${points[0].x.toFixed(1)} ${baseY} Z`;
+
+    const dotsSvg = points.map(p => {
+      const hasData = p.total > 0;
+      const circleFill = hasData ? "#d97706" : "#94a3b8";
+      const labelColor = hasData ? "#0b2447" : "#94a3b8";
+      const labelY = Math.max(14, p.y - 9).toFixed(1);
+      return `
         <g>
-          <text x="6" y="${y + 18}" font-size="11.5" font-weight="700" fill="#0f172a">${escapeHtml(namaPendek)}</text>
-          <rect x="${labelW}" y="${barY}" width="${barAreaW}" height="${barH}" rx="4" fill="#f1f5f9"/>
-          ${segH}${segI}${segS}${segA}
-          <text x="${(curX + 8).toFixed(1)}" y="${y + 18}" font-size="11.5" font-weight="800" fill="#0b2447">${total}</text>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${circleFill}" stroke="#ffffff" stroke-width="2" />
+          <text x="${p.x.toFixed(1)}" y="${labelY}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${labelColor}">${p.pct}%</text>
+          <text x="${p.x.toFixed(1)}" y="${svgH - 22}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e293b">${p.label}</text>
+          <text x="${p.x.toFixed(1)}" y="${svgH - 9}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#64748b">${p.h}/${p.total}</text>
         </g>
       `;
     }).join("");
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="min-width: 540px; display: block;" role="img" aria-label="Diagram Rekapitulasi Kehadiran Personel">
-        ${barsSvg}
+      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="display: block;" role="img" aria-label="Grafik Persentase Kehadiran Bulanan">
+        <defs>
+          <linearGradient id="monthlyAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b2447" stop-opacity="0.28" />
+            <stop offset="75%" stop-color="#2563eb" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0" />
+          </linearGradient>
+          <linearGradient id="monthlyLineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#0b2447" />
+            <stop offset="50%" stop-color="#1d4ed8" />
+            <stop offset="100%" stop-color="#d97706" />
+          </linearGradient>
+        </defs>
+        ${gridSvg}
+        ${targetLineSvg}
+        <path d="${areaPath}" fill="url(#monthlyAreaGrad)" />
+        <path d="${linePath}" fill="none" stroke="url(#monthlyLineGrad)" stroke-width="3" stroke-linecap="round" />
+        ${dotsSvg}
       </svg>
     `;
   }
@@ -1807,6 +2112,12 @@
     document.getElementById("statTotalLog").textContent = dataTersaring.length;
     document.getElementById("statBelum").textContent = belumAbsenAkhir.length;
 
+    // Render 2 Grafik Modern
+    renderGrafikDivisi(dataTersaring, divisiDipilih);
+    const tahunAktif = (sampaiStr || getTanggalLokalISO(0)).slice(0, 4);
+    const semuaDataTahun = await ambilSemuaDataTahunan(tahunAktif);
+    renderGrafikBulanan(semuaDataTahun, tahunAktif, divisiDipilih, kataKunci);
+
     const karyawanTersaring = DATA_KARYAWAN.filter(k => {
       const cocokDiv = !divisiDipilih || k.divisi === divisiDipilih;
       const cocokNama = !kataKunci || k.nama.toLowerCase().includes(kataKunci);
@@ -1816,8 +2127,6 @@
     const akumBody = document.getElementById("akumulasiBody");
     akumBody.innerHTML = "";
 
-    const rowsDiagram = [];
-
     karyawanTersaring.forEach((k, idx) => {
       const logKaryawan = dataTersaring.filter(d => d.nama === k.nama);
       const h = logKaryawan.filter(d => d.status === "HADIR").length;
@@ -1825,8 +2134,6 @@
       const s = logKaryawan.filter(d => d.status === "SAKIT").length;
       const a = logKaryawan.filter(d => d.status === "ALFA").length;
       const tot = logKaryawan.length;
-
-      rowsDiagram.push({ nama: k.nama, divisi: k.divisi, h, i, s, a });
 
       const rincianTgl = logKaryawan.length > 0
         ? logKaryawan.map(d => `${formatTanggalIndo(d.tanggal)} (${d.jam} - ${d.status})`).join("<br>")
@@ -1845,8 +2152,6 @@
       `;
       akumBody.appendChild(tr);
     });
-
-    renderDiagramRekap(rowsDiagram);
 
     document.getElementById("countLog").textContent = dataTersaring.length;
     const rekapBody = document.getElementById("rekapBody");
