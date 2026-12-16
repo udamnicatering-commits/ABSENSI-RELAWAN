@@ -188,6 +188,21 @@
     .profil-nama { font-size: 1.08rem; font-weight: 800; color: #0f172a; }
     .profil-jabatan { font-size: 0.85rem; color: #334155; font-weight: 600; }
 
+    /* Banner Sudah Absen Hari Ini */
+    .already-box {
+      display: none;
+      margin-top: 12px;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #78350f;
+      font-size: 0.86rem;
+    }
+    .already-box.show { display: block; }
+    .already-title { font-weight: 800; font-size: 0.92rem; margin-bottom: 4px; color: #92400e; }
+
     /* GPS Box */
     .gps-box {
       background: #f8fafc;
@@ -251,9 +266,13 @@
       transition: 0.15s;
       font-size: 0.88rem;
     }
-    button:active { transform: scale(0.98); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .btn-primary { background: var(--bgn-navy); color: #fff; }
-    .btn-primary:hover { background: var(--bgn-blue); }
+    .btn-primary:hover:not(:disabled) { background: var(--bgn-blue); }
     .btn-gold { background: var(--bgn-accent); color: #fff; }
     .btn-success { background: var(--hadir); color: #fff; }
     .btn-danger { background: var(--sakit); color: #fff; }
@@ -348,6 +367,11 @@
       font-weight: 900;
       box-shadow: 0 6px 16px rgba(21, 128, 61, 0.2);
     }
+    .floating-icon.warn {
+      background: #fef3c7;
+      color: #b45309;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.22);
+    }
     .floating-title { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; color: var(--bgn-navy); }
     .floating-sub { margin: 0 0 14px; font-size: 0.85rem; color: #475569; }
     .floating-detail {
@@ -394,6 +418,34 @@
     .stat-num { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
     .stat-lbl { font-size: 0.72rem; font-weight: 700; opacity: 0.95; }
 
+    /* Box Diagram Rekapitulasi */
+    .chart-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 10px 0 16px;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .chart-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px;
+    }
+
     /* Filter Bar Rentang Tanggal */
     .filter-box {
       background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1;
@@ -437,6 +489,7 @@
       body { background: #fff; padding: 0; }
       .bgn-header { background: var(--bgn-navy) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .card { box-shadow: none; border: none; padding: 0; }
+      .chart-scroll { max-height: none; overflow: visible; }
       #halamanInput { display: none !important; }
       #halamanRekap { display: block !important; }
     }
@@ -522,6 +575,12 @@
         </div>
       </div>
 
+      <!-- BANNER PERINGATAN JIKA SUDAH ABSEN HARI INI -->
+      <div id="sudahAbsenBanner" class="already-box">
+        <div class="already-title">⚠️ Anda Sudah Melakukan Presensi Hari Ini</div>
+        <div id="sudahAbsenDetail">Data presensi Anda hari ini sudah tercatat sehingga tombol presensi dikunci agar tidak terjadi data ganda.</div>
+      </div>
+
       <div class="gps-box">
         <div>
           <strong>📍 Titik Koordinat Lokasi:</strong> <span id="gpsText">Mengambil lokasi...</span>
@@ -549,10 +608,10 @@
       <input type="text" id="keterangan" placeholder="Contoh: Shift Pagi / Pengantaran Sekolah / Izin Keperluan Keluarga">
 
       <div class="btn-grid-4">
-        <button class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')">HADIR</button>
-        <button class="btn-izin" onclick="kirimAbsen('IZIN (I)', 'IZIN')">IZIN</button>
-        <button class="btn-sakit" onclick="kirimAbsen('SAKIT (S)', 'SAKIT')">SAKIT</button>
-        <button class="btn-alfa" onclick="kirimAbsen('ALFA (A)', 'ALFA')">ALFA</button>
+        <button id="btnHadir" class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')">HADIR</button>
+        <button id="btnIzin" class="btn-izin" onclick="kirimAbsen('IZIN (I)', 'IZIN')">IZIN</button>
+        <button id="btnSakit" class="btn-sakit" onclick="kirimAbsen('SAKIT (S)', 'SAKIT')">SAKIT</button>
+        <button id="btnAlfa" class="btn-alfa" onclick="kirimAbsen('ALFA (A)', 'ALFA')">ALFA</button>
       </div>
     </div>
   </div>
@@ -658,6 +717,19 @@
         </div>
       </div>
 
+      <!-- DIAGRAM REKAPITULASI DATA KARYAWAN -->
+      <h2>Diagram Rekapitulasi Kehadiran per Personel</h2>
+      <div class="chart-box">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background: var(--hadir);"></span> Hadir</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--izin);"></span> Izin</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--sakit);"></span> Sakit</span>
+          <span class="legend-item"><span class="legend-dot" style="background: var(--alfa);"></span> Alfa</span>
+          <span id="chartSummaryInfo" style="margin-left: auto; color: var(--bgn-navy);">0 Personel</span>
+        </div>
+        <div id="diagramRekapContainer" class="chart-scroll"></div>
+      </div>
+
       <!-- TABEL 1: REKAP AKUMULASI DETAIL PER KARYAWAN -->
       <h2>1. Rekapitulasi Akumulasi per Personel (Semua Status)</h2>
       <div class="table-wrap">
@@ -726,9 +798,9 @@
 <!-- NOTIFIKASI MENGAMBANG (FLOATING POP-UP MODAL) -->
 <div id="floatingNotifOverlay" class="floating-overlay no-print" onclick="tutupNotifMengambang()">
   <div class="floating-modal" onclick="event.stopPropagation()">
-    <div class="floating-icon">✓</div>
-    <h3 class="floating-title">Presensi Berhasil Tercatat!</h3>
-    <p class="floating-sub">Data kehadiran Anda telah terkirim ke sistem SPPG Sukaraja 1.</p>
+    <div id="fnIcon" class="floating-icon">✓</div>
+    <h3 id="fnTitle" class="floating-title">Presensi Berhasil Tercatat!</h3>
+    <p id="fnSub" class="floating-sub">Data kehadiran Anda telah terkirim ke sistem SPPG Sukaraja 1.</p>
 
     <div class="floating-detail">
       <div class="floating-row">
@@ -843,7 +915,7 @@
     { nama: "NURMA ROSITA", divisi: "Pemorsian" },
     { nama: "FAHMIATUN", divisi: "Pemorsian" },
     { nama: "BQ. HAYATUNNUPUS", divisi: "Pemorsian" },
-    { nama: "RENI YULIARTI", divisi: "Pemorsian" },
+    { nama: "RENI YULIANTI", divisi: "Pemorsian" },
     { nama: "SAPARUDDIN", divisi: "Pemorsian" },
     { nama: "M. HARIADI", divisi: "Pemorsian" },
     { nama: "KAMARUDDIN", divisi: "Pemorsian" },
@@ -876,6 +948,7 @@
   let notifTimer = null;
   let dataCloudCache = null;
   let dataTampilTerakhir = [];
+  let absenHariIniTercatat = null;
 
   function getTanggalLokalISO(offsetHari = 0) {
     const d = new Date();
@@ -891,6 +964,14 @@
     const d = new Date(isoStr + "T00:00:00");
     if (isNaN(d.getTime())) return isoStr;
     return d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
   // Inisialisasi Dropdown Nama Karyawan (Login & Modal Edit)
@@ -975,7 +1056,9 @@
       updateTampilanAdmin();
     } else {
       const tersimpan = localStorage.getItem(USER_KEY);
-      if (tersimpan) mulaiKamera();
+      if (tersimpan) {
+        tampilkanHalaman(tersimpan);
+      }
     }
   }
 
@@ -1034,6 +1117,60 @@
     );
   }
 
+  function setStatusTombolAbsen(sudahAbsen, catatan = null) {
+    absenHariIniTercatat = sudahAbsen ? catatan : null;
+    ["btnHadir", "btnIzin", "btnSakit", "btnAlfa"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = Boolean(sudahAbsen);
+    });
+
+    const banner = document.getElementById("sudahAbsenBanner");
+    const detail = document.getElementById("sudahAbsenDetail");
+    if (sudahAbsen && catatan) {
+      detail.innerHTML = `Status tercatat: <strong>${escapeHtml(catatan.status)}</strong> pada pukul <strong>${escapeHtml(catatan.jam || "-")}</strong> (${escapeHtml(formatTanggalIndo(catatan.tanggal))}). Hubungi Admin jika perlu perubahan data.`;
+      banner.classList.add("show");
+    } else {
+      banner.classList.remove("show");
+    }
+  }
+
+  function cariAbsenHariIniLokal(namaKaryawan, tglISO) {
+    const list = JSON.parse(localStorage.getItem("mbg_rekap_" + tglISO) || "[]");
+    return list.find(item => item.nama === namaKaryawan) || null;
+  }
+
+  async function cekDanSinkronAbsenHariIni(namaKaryawan, tampilkanPopupJikaSudah = false) {
+    const hariIni = getTanggalLokalISO(0);
+    const lokalMatch = cariAbsenHariIniLokal(namaKaryawan, hariIni);
+    if (lokalMatch) {
+      setStatusTombolAbsen(true, lokalMatch);
+      if (tampilkanPopupJikaSudah) {
+        tampilkanNotifPeringatanDobel(lokalMatch);
+      }
+      return;
+    }
+
+    setStatusTombolAbsen(false, null);
+    if (!APPS_SCRIPT_URL) return;
+
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const json = await res.json();
+      if (json && json.status === "ok" && Array.isArray(json.data)) {
+        dataCloudCache = json.data;
+        const cloudMatch = json.data.find(item => item.nama === namaKaryawan && item.tanggal === hariIni);
+        if (cloudMatch) {
+          setStatusTombolAbsen(true, cloudMatch);
+          if (tampilkanPopupJikaSudah) {
+            tampilkanNotifPeringatanDobel(cloudMatch);
+          }
+        }
+      }
+    } catch (err) {
+      // Biarkan status tetap terbuka jika jaringan gagal
+    }
+  }
+
   function tampilkanHalaman(namaKaryawan) {
     const user = DATA_KARYAWAN.find(k => k.nama === namaKaryawan);
     if (!user) {
@@ -1046,6 +1183,8 @@
     document.getElementById("divisiAktif").textContent = user.divisi;
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("absenCard").style.display = "block";
+    setStatusTombolAbsen(false, null);
+    cekDanSinkronAbsenHariIni(user.nama, false);
     ambilLokasi();
     mulaiKamera();
   }
@@ -1061,6 +1200,7 @@
 
   function gantiKaryawan() {
     hentikanKamera();
+    setStatusTombolAbsen(false, null);
     localStorage.removeItem(USER_KEY);
     document.getElementById("pilihAkun").value = "";
     tampilkanHalaman("");
@@ -1124,16 +1264,23 @@
     mulaiKamera();
   }
 
-  // NOTIFIKASI MENGAMBANG (FLOATING POP-UP)
+  // NOTIFIKASI MENGAMBANG (SUKSES & PERINGATAN DOBEL)
   function tampilkanNotifMengambang(data) {
     const overlay = document.getElementById("floatingNotifOverlay");
+    const icon = document.getElementById("fnIcon");
     const badge = document.getElementById("fnStatusBadge");
     const progress = document.getElementById("fnProgressBar");
+    const st = String(data.status || "HADIR").split(" ")[0];
+
+    icon.className = "floating-icon";
+    icon.textContent = "✓";
+    document.getElementById("fnTitle").textContent = "Presensi Berhasil Tercatat!";
+    document.getElementById("fnSub").textContent = "Data kehadiran Anda telah terkirim ke sistem SPPG Sukaraja 1.";
 
     document.getElementById("fnNama").textContent = data.nama;
     document.getElementById("fnDivisi").textContent = data.divisi;
-    badge.textContent = data.status;
-    badge.className = `badge b-${data.status}`;
+    badge.textContent = st;
+    badge.className = `badge b-${st}`;
     document.getElementById("fnWaktu").textContent = `${formatTanggalIndo(data.tanggal)}, ${data.jam}`;
     document.getElementById("fnBukti").textContent =
       `${data.adaFoto ? "Foto ✓" : "Tanpa Foto"} • ${data.adaGps ? "GPS ✓" : "GPS -"}`;
@@ -1151,6 +1298,40 @@
     notifTimer = setTimeout(() => {
       tutupNotifMengambang();
     }, 4100);
+  }
+
+  function tampilkanNotifPeringatanDobel(catatan) {
+    const overlay = document.getElementById("floatingNotifOverlay");
+    const icon = document.getElementById("fnIcon");
+    const badge = document.getElementById("fnStatusBadge");
+    const progress = document.getElementById("fnProgressBar");
+    const st = String(catatan.status || "HADIR").split(" ")[0];
+
+    icon.className = "floating-icon warn";
+    icon.textContent = "!";
+    document.getElementById("fnTitle").textContent = "Sudah Absensi Hari Ini";
+    document.getElementById("fnSub").textContent = "Presensi dibatasi 1 kali per hari agar data tidak ganda.";
+
+    document.getElementById("fnNama").textContent = catatan.nama;
+    document.getElementById("fnDivisi").textContent = catatan.divisi || "-";
+    badge.textContent = st;
+    badge.className = `badge b-${st}`;
+    document.getElementById("fnWaktu").textContent = `${formatTanggalIndo(catatan.tanggal)}, ${catatan.jam || "-"}`;
+    document.getElementById("fnBukti").textContent = "Terkunci (Cegah Dobel)";
+
+    overlay.classList.add("show");
+
+    progress.style.transition = "none";
+    progress.style.width = "100%";
+    setTimeout(() => {
+      progress.style.transition = "width 4.5s linear";
+      progress.style.width = "0%";
+    }, 30);
+
+    if (notifTimer) clearTimeout(notifTimer);
+    notifTimer = setTimeout(() => {
+      tutupNotifMengambang();
+    }, 4600);
   }
 
   function tutupNotifMengambang() {
@@ -1172,10 +1353,18 @@
     }).catch(() => {});
   }
 
-  function kirimAbsen(nilaiForm, statusPendek) {
+  async function kirimAbsen(nilaiForm, statusPendek) {
     const nama = localStorage.getItem(USER_KEY);
     const user = DATA_KARYAWAN.find(k => k.nama === nama);
     if (!user) return;
+
+    const tglSekarang = getTanggalLokalISO(0);
+    const sudahLokal = cariAbsenHariIniLokal(user.nama, tglSekarang);
+    if (sudahLokal || absenHariIniTercatat) {
+      setStatusTombolAbsen(true, sudahLokal || absenHariIniTercatat);
+      tampilkanNotifPeringatanDobel(sudahLokal || absenHariIniTercatat);
+      return;
+    }
 
     const ketDasar = document.getElementById("keterangan").value.trim() || "-";
     const adaFoto = Boolean(fotoWajahDataUrl);
@@ -1187,6 +1376,27 @@
       : "GPS: Tidak tersedia";
 
     const keteranganLengkap = `${ketDasar} | ${infoFoto} | ${infoGps}`;
+    const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const recordId = "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+    // Simpan salinan lokal perangkat ini dulu agar status kunci langsung aktif
+    const keySimpan = "mbg_rekap_" + tglSekarang;
+    const list = JSON.parse(localStorage.getItem(keySimpan) || "[]");
+    const itemBaru = {
+      id: recordId,
+      tanggal: tglSekarang,
+      jam,
+      nama: user.nama,
+      divisi: user.divisi,
+      status: statusPendek,
+      ket: ketDasar,
+      gps: gpsStr,
+      akurasi: adaGps ? `±${koordinatSaatIni.acc}m` : "",
+      foto: fotoWajahDataUrl
+    };
+    list.unshift(itemBaru);
+    localStorage.setItem(keySimpan, JSON.stringify(list));
+    dataCloudCache = null;
 
     // Kirim ke Google Form
     const form = document.createElement("form");
@@ -1213,10 +1423,6 @@
     form.submit();
     document.body.removeChild(form);
 
-    const tglSekarang = getTanggalLokalISO(0);
-    const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    const recordId = "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-
     // Kirim terpusat ke Google Sheets via Apps Script (termasuk foto)
     kirimKeAppsScript({
       action: "create",
@@ -1231,23 +1437,7 @@
       foto: fotoWajahDataUrl
     });
 
-    // Simpan salinan lokal perangkat ini juga
-    const keySimpan = "mbg_rekap_" + tglSekarang;
-    const list = JSON.parse(localStorage.getItem(keySimpan) || "[]");
-    list.unshift({
-      id: recordId,
-      tanggal: tglSekarang,
-      jam,
-      nama: user.nama,
-      divisi: user.divisi,
-      status: statusPendek,
-      ket: ketDasar,
-      gps: gpsStr,
-      akurasi: adaGps ? `±${koordinatSaatIni.acc}m` : "",
-      foto: fotoWajahDataUrl
-    });
-    localStorage.setItem(keySimpan, JSON.stringify(list));
-    dataCloudCache = null;
+    setStatusTombolAbsen(true, itemBaru);
 
     tampilkanNotifMengambang({
       nama: user.nama,
@@ -1328,6 +1518,68 @@
     }
 
     return { tanggalList, semuaData: lokalData, sumber: "lokal" };
+  }
+
+  // RENDER DIAGRAM BATANG HORIZONTAL SVG PER PERSONEL
+  function renderDiagramRekap(rowsAkumulasi) {
+    const container = document.getElementById("diagramRekapContainer");
+    const summaryEl = document.getElementById("chartSummaryInfo");
+    if (!container) return;
+
+    summaryEl.textContent = `${rowsAkumulasi.length} Personel Ditampilkan`;
+
+    if (!rowsAkumulasi.length) {
+      container.innerHTML = `<div class="empty-msg">Tidak ada data untuk ditampilkan pada diagram.</div>`;
+      return;
+    }
+
+    const maxTotal = Math.max(1, ...rowsAkumulasi.map(r => r.h + r.i + r.s + r.a));
+    const labelW = 175;
+    const barAreaW = 460;
+    const rightTextW = 65;
+    const svgW = labelW + barAreaW + rightTextW;
+    const rowH = 30;
+    const topPad = 8;
+    const svgH = topPad + rowsAkumulasi.length * rowH + 10;
+
+    const barsSvg = rowsAkumulasi.map((r, idx) => {
+      const y = topPad + idx * rowH;
+      const barY = y + 6;
+      const barH = 16;
+
+      const wH = (r.h / maxTotal) * barAreaW;
+      const wI = (r.i / maxTotal) * barAreaW;
+      const wS = (r.s / maxTotal) * barAreaW;
+      const wA = (r.a / maxTotal) * barAreaW;
+
+      let curX = labelW;
+      const segH = wH > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wH.toFixed(1)}" height="${barH}" rx="2" fill="#15803d"/>` : "";
+      curX += wH;
+      const segI = wI > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wI.toFixed(1)}" height="${barH}" rx="2" fill="#d97706"/>` : "";
+      curX += wI;
+      const segS = wS > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wS.toFixed(1)}" height="${barH}" rx="2" fill="#b91c1c"/>` : "";
+      curX += wS;
+      const segA = wA > 0 ? `<rect x="${curX.toFixed(1)}" y="${barY}" width="${wA.toFixed(1)}" height="${barH}" rx="2" fill="#475569"/>` : "";
+      curX += wA;
+
+      const total = r.h + r.i + r.s + r.a;
+      const namaPendek = r.nama.length > 22 ? r.nama.slice(0, 21) + "…" : r.nama;
+
+      return `
+        <g>
+          <text x="6" y="${y + 18}" font-size="11.5" font-weight="700" fill="#0f172a">${escapeHtml(namaPendek)}</text>
+          <rect x="${labelW}" y="${barY}" width="${barAreaW}" height="${barH}" rx="4" fill="#f1f5f9"/>
+          ${segH}${segI}${segS}${segA}
+          <text x="${(curX + 8).toFixed(1)}" y="${y + 18}" font-size="11.5" font-weight="800" fill="#0b2447">${total}</text>
+        </g>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="min-width: 540px; display: block;" role="img" aria-label="Diagram Rekapitulasi Kehadiran Personel">
+        ${barsSvg}
+      </svg>
+    `;
   }
 
   // FUNGSI EDIT & HAPUS LOG PRESENSI
@@ -1505,6 +1757,8 @@
     const akumBody = document.getElementById("akumulasiBody");
     akumBody.innerHTML = "";
 
+    const rowsDiagram = [];
+
     karyawanTersaring.forEach((k, idx) => {
       const logKaryawan = dataTersaring.filter(d => d.nama === k.nama);
       const h = logKaryawan.filter(d => d.status === "HADIR").length;
@@ -1513,6 +1767,8 @@
       const a = logKaryawan.filter(d => d.status === "ALFA").length;
       const tot = logKaryawan.length;
 
+      rowsDiagram.push({ nama: k.nama, divisi: k.divisi, h, i, s, a });
+
       const rincianTgl = logKaryawan.length > 0
         ? logKaryawan.map(d => `${formatTanggalIndo(d.tanggal)} (${d.jam} - ${d.status})`).join("<br>")
         : `<span style="color:#94a3b8;">Belum ada catatan pada rentang ini</span>`;
@@ -1520,7 +1776,7 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${idx + 1}</td>
-        <td><strong>${k.nama}</strong><br><small style="color:#64748b">${k.divisi}</small></td>
+        <td><strong>${escapeHtml(k.nama)}</strong><br><small style="color:#64748b">${escapeHtml(k.divisi)}</small></td>
         <td><span class="num-pill" style="color:var(--hadir)">${h}</span></td>
         <td><span class="num-pill" style="color:var(--izin)">${i}</span></td>
         <td><span class="num-pill" style="color:var(--sakit)">${s}</span></td>
@@ -1530,6 +1786,8 @@
       `;
       akumBody.appendChild(tr);
     });
+
+    renderDiagramRekap(rowsDiagram);
 
     document.getElementById("countLog").textContent = dataTersaring.length;
     const rekapBody = document.getElementById("rekapBody");
@@ -1543,20 +1801,20 @@
           ? `<img src="${item.foto}" class="thumb" alt="Wajah" onclick="window.open('${item.foto}')">`
           : `<span style="color:#94a3b8; font-size:0.75rem;">Tanpa foto</span>`;
         const mapHtml = item.gps
-          ? `<a class="map-link" target="_blank" href="https://www.google.com/maps?q=${item.gps}">📍 ${item.gps}</a><br><small style="color:#64748b">${item.akurasi || ""}</small>`
+          ? `<a class="map-link" target="_blank" href="https://www.google.com/maps?q=${encodeURIComponent(item.gps)}">📍 ${escapeHtml(item.gps)}</a><br><small style="color:#64748b">${escapeHtml(item.akurasi || "")}</small>`
           : `<small style="color:#94a3b8;">Tidak tersedia</small>`;
 
-        const safeNama = String(item.nama || "").replace(/'/g, "\\'");
+        const safeNama = String(item.nama || "").replace(/'/g, "\'");
         const rowNumVal = item.rowNumber ? `'${item.rowNumber}'` : "''";
 
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td><strong>${formatTanggalIndo(item.tanggal)}</strong><br><small style="color:#475569">Jam ${item.jam}</small></td>
+          <td><strong>${formatTanggalIndo(item.tanggal)}</strong><br><small style="color:#475569">Jam ${escapeHtml(item.jam)}</small></td>
           <td>${imgHtml}</td>
-          <td><strong>${item.nama}</strong><br><small style="color:#64748b">${item.divisi}</small></td>
-          <td><span class="badge b-${item.status}">${item.status}</span></td>
-          <td>${item.ket || "-"}</td>
+          <td><strong>${escapeHtml(item.nama)}</strong><br><small style="color:#64748b">${escapeHtml(item.divisi)}</small></td>
+          <td><span class="badge b-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></td>
+          <td>${escapeHtml(item.ket || "-")}</td>
           <td>${mapHtml}</td>
           <td class="no-print">
             <div class="aksi-group">
@@ -1580,8 +1838,8 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td><strong>${k.nama}</strong></td>
-          <td>${k.divisi}</td>
+          <td><strong>${escapeHtml(k.nama)}</strong></td>
+          <td>${escapeHtml(k.divisi)}</td>
           <td><span class="badge b-BELUM">BELUM ABSEN</span></td>
         `;
         belumBody.appendChild(tr);
@@ -1600,7 +1858,8 @@
       return;
     }
 
-    let csv = "No,Tanggal,Jam,Nama Personel,Divisi,Status,Keterangan,Koordinat GPS,Akurasi\n";
+    let csv = "No,Tanggal,Jam,Nama Personel,Divisi,Status,Keterangan,Koordinat GPS,Akurasi
+";
     semuaData.forEach((item, i) => {
       const row = [
         i + 1,
@@ -1613,7 +1872,8 @@
         `"${item.gps || '-'}"`,
         `"${item.akurasi || '-'}"`
       ];
-      csv += row.join(",") + "\n";
+      csv += row.join(",") + "
+";
     });
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
