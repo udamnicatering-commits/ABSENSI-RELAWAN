@@ -607,11 +607,17 @@
       <label for="keterangan">Keterangan Tambahan (Opsional)</label>
       <input type="text" id="keterangan" placeholder="Contoh: Shift Pagi / Pengantaran Sekolah / Izin Keperluan Keluarga">
 
+      <div id="syaratAbsenBox" style="margin-top: 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; color: #7c2d12;">
+        <div style="font-weight: 800; margin-bottom: 4px; color: #9a3412;">Syarat Pengiriman Presensi:</div>
+        <div id="syaratFotoText">• Foto Wajah: <strong>Wajib ambil foto wajah terlebih dahulu</strong></div>
+        <div id="syaratGpsText">• Izin &amp; Titik Koordinat GPS: <strong>Wajib izinkan &amp; aktifkan lokasi GPS</strong></div>
+      </div>
+
       <div class="btn-grid-4">
-        <button id="btnHadir" class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')">HADIR</button>
-        <button id="btnIzin" class="btn-izin" onclick="kirimAbsen('IZIN (I)', 'IZIN')">IZIN</button>
-        <button id="btnSakit" class="btn-sakit" onclick="kirimAbsen('SAKIT (S)', 'SAKIT')">SAKIT</button>
-        <button id="btnAlfa" class="btn-alfa" onclick="kirimAbsen('ALFA (A)', 'ALFA')">ALFA</button>
+        <button id="btnHadir" class="btn-hadir" onclick="kirimAbsen('HADIR (H)', 'HADIR')" disabled>HADIR</button>
+        <button id="btnIzin" class="btn-izin" onclick="kirimAbsen('IZIN (I)', 'IZIN')" disabled>IZIN</button>
+        <button id="btnSakit" class="btn-sakit" onclick="kirimAbsen('SAKIT (S)', 'SAKIT')" disabled>SAKIT</button>
+        <button id="btnAlfa" class="btn-alfa" onclick="kirimAbsen('ALFA (A)', 'ALFA')" disabled>ALFA</button>
       </div>
     </div>
   </div>
@@ -1083,11 +1089,56 @@
     return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
+  function evaluasiSyaratPresensi() {
+    const adaFoto = Boolean(fotoWajahDataUrl);
+    const adaGps = Boolean(koordinatSaatIni && koordinatSaatIni.lat && koordinatSaatIni.lng);
+    const sudahAbsen = Boolean(absenHariIniTercatat);
+
+    const fotoEl = document.getElementById("syaratFotoText");
+    const gpsEl = document.getElementById("syaratGpsText");
+    const boxEl = document.getElementById("syaratAbsenBox");
+
+    if (fotoEl) {
+      fotoEl.innerHTML = adaFoto
+        ? '• Foto Wajah: <strong style="color:#15803d;">Sudah diambil ✓</strong>'
+        : '• Foto Wajah: <strong style="color:#b91c1c;">Wajib ambil foto wajah terlebih dahulu</strong>';
+    }
+    if (gpsEl) {
+      gpsEl.innerHTML = adaGps
+        ? `• Izin &amp; Titik Koordinat GPS: <strong style="color:#15803d;">Aktif (${koordinatSaatIni.lat}, ${koordinatSaatIni.lng}) ✓</strong>`
+        : '• Izin &amp; Titik Koordinat GPS: <strong style="color:#b91c1c;">Wajib izinkan &amp; aktifkan lokasi GPS</strong>';
+    }
+
+    const bolehKirim = !sudahAbsen && adaFoto && adaGps;
+
+    if (boxEl) {
+      if (sudahAbsen) {
+        boxEl.style.background = "#fef3c7";
+        boxEl.style.borderColor = "#fde68a";
+      } else if (bolehKirim) {
+        boxEl.style.background = "#f0fdf4";
+        boxEl.style.borderColor = "#bbf7d0";
+      } else {
+        boxEl.style.background = "#fff7ed";
+        boxEl.style.borderColor = "#fed7aa";
+      }
+    }
+
+    ["btnHadir", "btnIzin", "btnSakit", "btnAlfa"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = !bolehKirim;
+    });
+  }
+
   function ambilLokasi() {
     const gpsText = document.getElementById("gpsText");
     const jarakInfo = document.getElementById("jarakInfo");
+    koordinatSaatIni = null;
+    evaluasiSyaratPresensi();
+
     if (!navigator.geolocation) {
       gpsText.textContent = "Perangkat tidak mendukung GPS.";
+      evaluasiSyaratPresensi();
       return;
     }
     gpsText.textContent = "Mengambil titik koordinat...";
@@ -1107,11 +1158,13 @@
         } else {
           jarakInfo.textContent = "";
         }
+        evaluasiSyaratPresensi();
       },
       () => {
         koordinatSaatIni = null;
         gpsText.textContent = "Lokasi belum aktif / izin lokasi ditolak.";
         jarakInfo.textContent = "";
+        evaluasiSyaratPresensi();
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -1119,10 +1172,6 @@
 
   function setStatusTombolAbsen(sudahAbsen, catatan = null) {
     absenHariIniTercatat = sudahAbsen ? catatan : null;
-    ["btnHadir", "btnIzin", "btnSakit", "btnAlfa"].forEach(id => {
-      const btn = document.getElementById(id);
-      if (btn) btn.disabled = Boolean(sudahAbsen);
-    });
 
     const banner = document.getElementById("sudahAbsenBanner");
     const detail = document.getElementById("sudahAbsenDetail");
@@ -1132,6 +1181,8 @@
     } else {
       banner.classList.remove("show");
     }
+
+    evaluasiSyaratPresensi();
   }
 
   function cariAbsenHariIniLokal(namaKaryawan, tglISO) {
@@ -1210,6 +1261,7 @@
     const statusEl = document.getElementById("camStatus");
     const video = document.getElementById("video");
     fotoWajahDataUrl = "";
+    evaluasiSyaratPresensi();
     document.getElementById("fotoPreview").style.display = "none";
     video.style.display = "block";
 
@@ -1254,6 +1306,7 @@
     ctx.drawImage(video, 0, 0, targetW, targetH);
 
     fotoWajahDataUrl = canvas.toDataURL("image/jpeg", 0.5);
+    evaluasiSyaratPresensi();
     preview.src = fotoWajahDataUrl;
     preview.style.display = "block";
     video.style.display = "none";
@@ -1363,6 +1416,12 @@
     if (sudahLokal || absenHariIniTercatat) {
       setStatusTombolAbsen(true, sudahLokal || absenHariIniTercatat);
       tampilkanNotifPeringatanDobel(sudahLokal || absenHariIniTercatat);
+      return;
+    }
+
+    evaluasiSyaratPresensi();
+    if (!fotoWajahDataUrl || !koordinatSaatIni || !koordinatSaatIni.lat || !koordinatSaatIni.lng) {
+      alert("Harap ambil Foto Wajah dan aktifkan izin Titik Koordinat GPS terlebih dahulu sebelum mengirim presensi.");
       return;
     }
 
@@ -1804,7 +1863,7 @@
           ? `<a class="map-link" target="_blank" href="https://www.google.com/maps?q=${encodeURIComponent(item.gps)}">📍 ${escapeHtml(item.gps)}</a><br><small style="color:#64748b">${escapeHtml(item.akurasi || "")}</small>`
           : `<small style="color:#94a3b8;">Tidak tersedia</small>`;
 
-        const safeNama = String(item.nama || "").replace(/'/g, "\'");
+        const safeNama = String(item.nama || "").replace(/'/g, "\\'");
         const rowNumVal = item.rowNumber ? `'${item.rowNumber}'` : "''";
 
         const tr = document.createElement("tr");
@@ -1858,8 +1917,7 @@
       return;
     }
 
-    let csv = "No,Tanggal,Jam,Nama Personel,Divisi,Status,Keterangan,Koordinat GPS,Akurasi
-";
+    let csv = "No,Tanggal,Jam,Nama Personel,Divisi,Status,Keterangan,Koordinat GPS,Akurasi\n";
     semuaData.forEach((item, i) => {
       const row = [
         i + 1,
@@ -1872,8 +1930,7 @@
         `"${item.gps || '-'}"`,
         `"${item.akurasi || '-'}"`
       ];
-      csv += row.join(",") + "
-";
+      csv += row.join(",") + "\n";
     });
 
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
